@@ -27,6 +27,9 @@ export const analyticsEnabled = Boolean(ANALYTICS.provider && ANALYTICS.id && AN
 // Configuration régie publicitaire Google AdSense (Vercel Production)
 export const ADSENSE = {
   pubId: env.VITE_ADSENSE_PUB_ID || "ca-pub-4993578792461847",
+  slots: {
+    guide: env.VITE_ADSENSE_SLOT_GUIDE || "",
+  },
 };
 
 // Liens partenaires et affiliation (Prime Video, Apple TV, Amazon, VPN, Soutien)

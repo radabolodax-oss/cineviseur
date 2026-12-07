@@ -29,6 +29,23 @@
     <meta name="twitter:description" content="Listes de films et séries, alertes de sortie et cinémas près de chez vous." />
     <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.jpg" />
 
+    <!-- Données structurées Schema.org (Google Rich Results + moteurs IA) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "CineViseur",
+        "url": "%VITE_SITE_URL%/",
+        "inLanguage": "fr-FR",
+        "description": "Compagnon cinéma gratuit dans le navigateur : sorties en salle, suivi de séries, mode Soirée Duo, cinémas à proximité et billets collectors.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "%VITE_SITE_URL%/search?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+
     <!-- Google AdSense + Consent Mode v2 -->
     <meta name="google-adsense-account" content="ca-pub-4993578792461847" />
     <script>

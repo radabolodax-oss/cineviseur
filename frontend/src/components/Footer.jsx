@@ -40,9 +40,10 @@ export default function Footer() {
             </p>
             <Link
               to="/contact"
-              className="inline-flex items-center gap-1.5 mt-3 text-xs text-white/50 hover:text-cine-emerald transition-colors"
+              className="inline-flex items-center gap-1.5 mt-3 text-xs text-white/50 hover:text-emerald-400 transition-colors"
             >
-              <span>✉</span> Formulaire de contact
+              <Icon name="arrowRight" className="w-3.5 h-3.5" />
+              <span>Formulaire de contact</span>
             </Link>
             {!installed && (
               <div className="mt-5">
@@ -56,8 +57,9 @@ export default function Footer() {
 
           <Column title="Explorer">
             <Item to="/discover">Découvrir le catalogue</Item>
-            <Item to="/ce-soir">Roulette & Suggestions</Item>
-            <Item to="/swipe">Soirée Duo & Swipe</Item>
+            <Item to="/ce-soir">Roulette et suggestions</Item>
+            <Item to="/swipe">Soirée Duo et swipe</Item>
+            <Item to="/guides">Guides cinéma et streaming</Item>
             <Item to="/cinemas">Salles de cinémas</Item>
             <Item to="/search">Recherche & Filtres</Item>
           </Column>

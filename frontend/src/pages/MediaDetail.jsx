@@ -233,9 +233,33 @@ export default function MediaDetail() {
   const backdropY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
   const backdropOpacity = useTransform(scrollYProgress, [0, 1], [0.55, 0.15]);
 
+  const seoJsonLd = item
+    ? {
+        "@context": "https://schema.org",
+        "@type": mediaType === "tv" ? "TVSeries" : "Movie",
+        name: item.title || item.name,
+        description: item.overview || undefined,
+        image: item.poster_path ? tmdbImage(item.poster_path, "posterLarge") : undefined,
+        datePublished: item.release_date || item.first_air_date || undefined,
+        genre: item.genres?.map((g) => g.name),
+        ...(item.vote_average && item.vote_count
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: Number(item.vote_average.toFixed(1)),
+                bestRating: 10,
+                worstRating: 1,
+                ratingCount: item.vote_count,
+              },
+            }
+          : {}),
+      }
+    : null;
+
   useSeo(
     item ? item.title || item.name : null,
-    item?.overview ? `${item.overview.slice(0, 150).trim()}${item.overview.length > 150 ? "..." : ""}` : undefined
+    item?.overview ? `${item.overview.slice(0, 150).trim()}${item.overview.length > 150 ? "..." : ""}` : undefined,
+    seoJsonLd
   );
 
   useEffect(() => {

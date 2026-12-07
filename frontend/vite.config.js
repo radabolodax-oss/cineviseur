@@ -5,7 +5,22 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 // Pages publiques à référencer (les fiches films sont dynamiques et découvertes via les liens).
-const PUBLIC_ROUTES = ['/', '/discover', '/cinemas', '/watchlist', '/ce-soir', '/confidentialite', '/cgu', '/mentions-legales']
+const PUBLIC_ROUTES = [
+  '/',
+  '/discover',
+  '/cinemas',
+  '/watchlist',
+  '/ce-soir',
+  '/guides',
+  '/guides/quel-film-regarder-ce-soir',
+  '/guides/formats-cinema-imax-dolby-cinema-4dx',
+  '/guides/choisir-un-film-en-couple-soiree-duo',
+  '/guides/organiser-sa-watchlist-importer-letterboxd-trakt',
+  '/confidentialite',
+  '/cgu',
+  '/mentions-legales',
+  '/contact',
+]
 
 /**
  * Fichiers de mise en ligne générés au build :

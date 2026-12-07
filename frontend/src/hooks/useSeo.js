@@ -10,8 +10,8 @@ function setMeta(selector, attr, value) {
   if (el) el.setAttribute(attr, value);
 }
 
-/** Titre d'onglet, description et balises de partage propres à chaque page. */
-export default function useSeo(title, description = DEFAULT_DESCRIPTION) {
+/** Titre d'onglet, description, canonique et données structurées JSON-LD propres à chaque page. */
+export default function useSeo(title, description = DEFAULT_DESCRIPTION, jsonLd = null) {
   useEffect(() => {
     const fullTitle = title ? `${title} | CineViseur` : DEFAULT_TITLE;
     document.title = fullTitle;
@@ -31,5 +31,20 @@ export default function useSeo(title, description = DEFAULT_DESCRIPTION) {
       }
       canonical.href = url;
     }
-  }, [title, description]);
+
+    const existing = document.getElementById("cv-jsonld");
+    if (jsonLd) {
+      const script = existing || document.createElement("script");
+      script.id = "cv-jsonld";
+      script.type = "application/ld+json";
+      script.textContent = JSON.stringify(jsonLd);
+      if (!existing) document.head.appendChild(script);
+    } else if (existing) {
+      existing.remove();
+    }
+
+    return () => {
+      if (jsonLd) document.getElementById("cv-jsonld")?.remove();
+    };
+  }, [title, description, jsonLd]);
 }
