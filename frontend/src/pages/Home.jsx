@@ -1,16 +1,10 @@
-import { lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  AnimatePresence,
-  motion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { getNowPlaying, getTrending, getStreamingReleases, tmdbImage, tmdbSrcSet } from "../lib/tmdb";
 import InstallButton from "../components/InstallButton";
 import CarouselRow from "../components/CarouselRow";
 import Icon from "../components/Icon";
-import WhenNear from "../components/WhenNear";
 import SponsorSlot from "../components/SponsorSlot";
 import PrimeBanner from "../components/PrimeBanner";
 import HomeCinemaGear from "../components/HomeCinemaGear";
@@ -26,18 +20,12 @@ import { EASE_OUT, riseItem } from "../lib/motionTokens";
 import { play } from "../lib/feedback";
 import useSeo from "../hooks/useSeo";
 
-const GENRES = ["Action", "Drame", "Science-fiction", "Thriller", "Animation", "Comédie", "Horreur", "Romance", "Documentaire", "Western"];
+const GENRES = ["Action", "Drame", "Science-Fiction", "Thriller", "Animation", "Comédie", "Horreur", "Romance", "Documentaire", "Western"];
 
 const ROTATE_MS = 8000;
 
 function Hero({ featured }) {
   const [index, setIndex] = useState(0);
-  const ref = useRef(null);
-
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-14%"]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   useEffect(() => {
     if (featured.length < 2) return;
@@ -50,9 +38,9 @@ function Hero({ featured }) {
   const rating = current?.vote_average ? current.vote_average.toFixed(1) : null;
 
   return (
-    <section ref={ref} className="relative -mt-16 min-h-[90dvh] flex items-end overflow-hidden">
+    <section className="relative -mt-16 min-h-[78dvh] md:min-h-[84dvh] flex items-end overflow-hidden bg-[#0c0b12]">
       {/* Affiche de fond cinématique feutrée */}
-      <motion.div className="absolute inset-0 will-change-transform" style={{ y: imageY }} aria-hidden="true">
+      <div className="absolute inset-0" aria-hidden="true">
         <AnimatePresence initial={false}>
           {current && (
             <motion.img
@@ -64,78 +52,76 @@ function Hero({ featured }) {
               alt=""
               fetchPriority={index === 0 ? "high" : "low"}
               className="absolute inset-0 w-full h-full object-cover"
-              initial={{ opacity: 0, scale: 1.03 }}
+              initial={{ opacity: 0 }}
               animate={{
-                opacity: 0.6,
-                scale: 1,
-                transition: { duration: 1.2, ease: EASE_OUT },
+                opacity: 0.62,
+                transition: { duration: 0.9, ease: EASE_OUT },
               }}
-              exit={{ opacity: 0, transition: { duration: 1, ease: EASE_OUT } }}
+              exit={{ opacity: 0, transition: { duration: 0.7, ease: EASE_OUT } }}
             />
           )}
         </AnimatePresence>
-      </motion.div>
+      </div>
 
-      {/* Dégradés d'ambiance velours chaud */}
+      {/* Dégradés de lisibilité */}
       <div className="absolute inset-0 bg-gradient-to-t from-[#0c0b12] via-[#0c0b12]/60 to-transparent" aria-hidden="true" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0c0b12]/95 via-[#0c0b12]/50 to-transparent" aria-hidden="true" />
 
-      {/* Contenu du Hero centré sur l'œuvre */}
-      <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
-        className="relative w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 pb-16 md:pb-22 pt-24"
-      >
+      {/* Contenu du Hero */}
+      <div className="relative w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 pb-16 md:pb-20 pt-28">
         <div className="max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-white/70 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold text-xs">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-white/70 mb-4">
+            <span className="inline-flex items-center gap-2 text-emerald-400 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               À l'affiche en salle
             </span>
-            {year && <span className="text-white/50">{year}</span>}
+            {year && <span className="text-white/50 font-mono tabular-nums">{year}</span>}
             {rating && (
-              <span className="inline-flex items-center gap-1 text-amber-400 font-semibold font-mono">
-                ★ {rating}
+              <span className="inline-flex items-center gap-1 text-amber-300 font-mono tabular-nums">
+                <Icon name="star" className="w-3.5 h-3.5" weight="fill" />
+                {rating}
               </span>
             )}
           </div>
 
-          <h1 className="font-display font-semibold text-4xl sm:text-6xl md:text-7xl leading-[1.02] tracking-tight mb-4 text-white drop-shadow-md">
+          <h1 className="font-display font-semibold text-4xl sm:text-6xl md:text-7xl leading-[1.04] tracking-tight mb-4 text-white">
             {current?.title || "Le cinéma en direct"}
           </h1>
 
           {current?.overview && (
-            <p className="text-white/75 text-sm sm:text-base md:text-lg line-clamp-3 mb-8 max-w-2xl font-light leading-relaxed">
+            <p className="text-white/75 text-sm sm:text-base md:text-lg line-clamp-3 mb-8 max-w-2xl leading-relaxed">
               {current.overview}
             </p>
           )}
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-8">
-            {current && (
+            {current ? (
               <Link
                 to={`/title/movie/${current.id}`}
-                className="btn-primary !px-7 !py-3.5 text-sm sm:text-base"
+                className="btn-primary !px-6 !py-3 text-sm sm:text-base"
               >
                 <Icon name="play" className="w-4 h-4" />
-                <span>Voir la fiche & séances</span>
+                <span>Voir la fiche et séances</span>
+              </Link>
+            ) : (
+              <Link
+                to="/discover"
+                className="btn-primary !px-6 !py-3 text-sm sm:text-base"
+              >
+                <Icon name="compass" className="w-4 h-4" />
+                <span>Explorer le catalogue</span>
               </Link>
             )}
             <Link
               to="/watchlist"
-              className="btn-ghost !px-6 !py-3.5 text-sm sm:text-base"
+              className="btn-ghost !px-6 !py-3 text-sm sm:text-base"
             >
               <Icon name="list" className="w-4 h-4 text-white/70" />
               <span>Ma liste</span>
             </Link>
-            <Link
-              to="/ce-soir"
-              className="btn-ghost !px-5 !py-3.5 text-sm sm:text-base hidden sm:inline-flex"
-            >
-              <Icon name="sparkle" className="w-4 h-4 text-amber-300" />
-              <span>Film au hasard</span>
-            </Link>
           </div>
 
-          {/* Pagination discrète et douce */}
+          {/* Pagination discrète */}
           {featured.length > 1 && (
             <div className="inline-flex items-center gap-2 p-1.5 rounded-full bg-black/40 border border-white/10 backdrop-blur-md">
               {featured.map((f, i) => (
@@ -146,7 +132,7 @@ function Hero({ featured }) {
                     play("tick");
                     setIndex(i);
                   }}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  className={`h-2 rounded-full transition-[width,background-color] duration-200 cursor-pointer ${
                     i === index
                       ? "w-7 bg-emerald-400"
                       : "w-2 bg-white/30 hover:bg-white/60"
@@ -157,31 +143,31 @@ function Hero({ featured }) {
             </div>
           )}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
 
 function CozyGenreShelf({ items }) {
   return (
-    <section className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 my-16 section-glow" aria-label="Explorer par genre">
-      <div className="p-6 sm:p-8 rounded-3xl surface">
+    <section className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 my-16" aria-label="Explorer par genre">
+      <div className="p-6 sm:p-8 rounded-2xl surface">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <h3 className="font-display font-semibold text-xl text-white">Explorer par genre</h3>
-            <p className="text-xs sm:text-sm text-white/55 mt-0.5">Choisissez une ambiance pour votre prochaine séance</p>
+            <p className="text-xs sm:text-sm text-white/55 mt-1">Choisissez une ambiance pour votre prochaine séance</p>
           </div>
-          <Link to="/discover" className="text-xs font-semibold text-cine-soft hover:text-white transition-colors inline-flex items-center gap-1">
+          <Link to="/discover" className="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors inline-flex items-center gap-1">
             <span>Tout le catalogue</span>
-            <span>→</span>
+            <Icon name="arrowRight" className="w-3.5 h-3.5" />
           </Link>
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2">
           {items.map((g) => (
             <Link
               key={g}
-              to="/discover"
-              className="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white/[0.04] hover:bg-white/[0.09] border border-transparent hover:border-white/[0.18] text-white/80 hover:text-white transition-all shadow-sm active:scale-95"
+              to={`/discover?genre=${encodeURIComponent(g)}`}
+              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] text-white/80 hover:text-white transition-colors"
             >
               {g}
             </Link>
@@ -194,11 +180,11 @@ function CozyGenreShelf({ items }) {
 
 function FeatureShowcase() {
   return (
-    <section className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 my-20 section-glow">
+    <section className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 my-20">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-emerald-400 block mb-2">
-            L'EXPÉRIENCE CINEVISEUR
+          <span className="text-xs font-medium text-emerald-400 block mb-2">
+            L'expérience CineViseur
           </span>
           <h2 className="section-title !text-3xl md:!text-4xl text-white">
             Votre salon de cinéma personnalisé
@@ -211,12 +197,12 @@ function FeatureShowcase() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/cinemas"
-            className="btn-ghost !px-4 !py-2.5 text-xs font-semibold"
+            className="btn-ghost !px-4 !py-2.5 text-xs font-medium"
           >
-            <Icon name="pin" className="w-3.5 h-3.5 text-emerald-400" />
+            <Icon name="pin" className="w-4 h-4 text-white/70" />
             <span>Salles de cinéma</span>
           </Link>
-          <InstallButton className="btn-ghost !px-4 !py-2.5 text-xs font-semibold" />
+          <InstallButton className="btn-ghost !px-4 !py-2.5 text-xs font-medium" />
         </div>
       </div>
 
@@ -224,17 +210,12 @@ function FeatureShowcase() {
         {/* 1. Suivi des séries */}
         <motion.article
           variants={riseItem}
-          className="p-6 sm:p-8 flex flex-col justify-between rounded-3xl surface surface-sky"
+          className="p-6 sm:p-8 flex flex-col justify-between rounded-2xl surface"
         >
           <div>
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/15 border border-indigo-500/25 text-indigo-300">
-                Séries & Saisons
-              </span>
-            </div>
-
+            <p className="text-xs font-medium text-white/50 mb-3">Séries et saisons</p>
             <h3 className="font-display font-semibold text-xl text-white mb-2">
-              Suivi des épisodes & saisons
+              Suivi des épisodes et saisons
             </h3>
             <p className="text-sm text-white/70 leading-relaxed mb-6">
               Cochez vos épisodes un à un. CineViseur calcule automatiquement le prochain épisode à regarder.
@@ -247,25 +228,20 @@ function FeatureShowcase() {
 
           <Link
             to="/watchlist"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-300 hover:text-indigo-200 transition-colors group mt-2"
+            className="inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors group mt-2"
           >
             <span>Ouvrir le suivi des séries</span>
-            <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </motion.article>
 
         {/* 2. Billets collectors */}
         <motion.article
           variants={riseItem}
-          className="p-6 sm:p-8 flex flex-col justify-between rounded-3xl surface surface-amber"
+          className="p-6 sm:p-8 flex flex-col justify-between rounded-2xl surface"
         >
           <div>
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-amber-500/15 border border-amber-500/25 text-amber-300">
-                Souvenir de séance
-              </span>
-            </div>
-
+            <p className="text-xs font-medium text-white/50 mb-3">Souvenir de séance</p>
             <h3 className="font-display font-semibold text-xl text-white mb-2">
               Billets de cinéma rétro en haute résolution
             </h3>
@@ -280,30 +256,25 @@ function FeatureShowcase() {
 
           <Link
             to="/watchlist"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors group mt-2"
+            className="inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors group mt-2"
           >
             <span>Créer mes billets collectors</span>
-            <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </motion.article>
 
         {/* 3. Soirée Duo */}
         <motion.article
           variants={riseItem}
-          className="p-6 sm:p-8 flex flex-col justify-between rounded-3xl surface"
+          className="p-6 sm:p-8 flex flex-col justify-between rounded-2xl surface"
         >
           <div>
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-500/15 border border-purple-500/25 text-purple-300">
-                À deux sur le canapé
-              </span>
-            </div>
-
+            <p className="text-xs font-medium text-white/50 mb-3">À deux sur le canapé</p>
             <h3 className="font-display font-semibold text-xl text-white mb-2">
               Le mode « Soirée Duo »
             </h3>
             <p className="text-sm text-white/70 leading-relaxed mb-6">
-              Plus besoin de débattre pendant 40 minutes : rejoignez le même salon sur vos téléphones, swipez en direct et matchez instantanément.
+              Rejoignez le même salon sur vos téléphones, swipez en direct et trouvez votre film commun sans débattre.
             </p>
 
             <div className="mb-6">
@@ -313,30 +284,25 @@ function FeatureShowcase() {
 
           <Link
             to="/ce-soir"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-purple-300 hover:text-purple-200 transition-colors group mt-2"
+            className="inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors group mt-2"
           >
             <span>Lancer un match à deux</span>
-            <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </motion.article>
 
         {/* 4. Import Letterboxd & Trakt */}
         <motion.article
           variants={riseItem}
-          className="p-6 sm:p-8 flex flex-col justify-between rounded-3xl surface surface-emerald"
+          className="p-6 sm:p-8 flex flex-col justify-between rounded-2xl surface"
         >
           <div>
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 border border-emerald-500/25 text-emerald-300">
-                Passerelle 1-clic
-              </span>
-            </div>
-
+            <p className="text-xs font-medium text-white/50 mb-3">Passerelle en un clic</p>
             <h3 className="font-display font-semibold text-xl text-white mb-2">
-              Import Letterboxd & Trakt
+              Import Letterboxd et Trakt
             </h3>
             <p className="text-sm text-white/70 leading-relaxed mb-6">
-              Vous avez des années d'historique ? Déposez simplement votre fichier CSV dans votre profil pour retrouver tous vos films en deux secondes.
+              Déposez simplement votre fichier CSV dans votre profil pour retrouver tout votre historique de films.
             </p>
 
             <div className="mb-6">
@@ -346,10 +312,10 @@ function FeatureShowcase() {
 
           <Link
             to="/profile"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors group mt-2"
+            className="inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors group mt-2"
           >
             <span>Importer ma collection</span>
-            <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </motion.article>
       </div>
@@ -362,11 +328,15 @@ export default function Home() {
   const [nowPlaying, setNowPlaying] = useState([]);
   const [trending, setTrending] = useState([]);
   const [streaming, setStreaming] = useState([]);
+  const [nowPlayingLoaded, setNowPlayingLoaded] = useState(false);
   const [trendingLoaded, setTrendingLoaded] = useState(false);
   const [streamingLoaded, setStreamingLoaded] = useState(false);
 
   useEffect(() => {
-    getNowPlaying().then(setNowPlaying).catch(() => setNowPlaying([]));
+    getNowPlaying()
+      .then(setNowPlaying)
+      .catch(() => setNowPlaying([]))
+      .finally(() => setNowPlayingLoaded(true));
     getTrending()
       .then(setTrending)
       .catch(() => setTrending([]))
@@ -387,7 +357,7 @@ export default function Home() {
       <div className="-mt-10 relative z-10 flex flex-col gap-2">
         <CarouselRow
           sectionIndex="01"
-          sectionLabel="TENDANCES"
+          sectionLabel="Tendances"
           accent="crimson"
           mediaType="movie"
           sort="popularity"
@@ -397,24 +367,24 @@ export default function Home() {
         />
         <CarouselRow
           sectionIndex="02"
-          sectionLabel="EN SALLE"
+          sectionLabel="En salle"
           accent="emerald"
           mediaType="movie"
           listKind="now_playing"
           title="À l'affiche au cinéma"
           staticItems={nowPlaying}
-          pending={nowPlaying.length === 0}
+          pending={!nowPlayingLoaded}
         />
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 w-full my-2">
           <PrimeBanner />
         </div>
         <CarouselRow
           sectionIndex="03"
-          sectionLabel="STREAMING & VOD"
+          sectionLabel="Streaming et VOD"
           accent="indigo"
           mediaType="movie"
           listKind="streaming"
-          title="Nouveautés en streaming & VOD"
+          title="Nouveautés en streaming et VOD"
           staticItems={streaming}
           pending={!streamingLoaded}
         />

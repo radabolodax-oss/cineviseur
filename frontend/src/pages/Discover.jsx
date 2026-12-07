@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import CarouselRow from "../components/CarouselRow";
-import { AnimatePresence, motion, useAnimationFrame, useMotionValue, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Icon from "../components/Icon";
 import SegmentedControl from "../components/SegmentedControl";
 import PrimeBanner from "../components/PrimeBanner";
@@ -27,50 +27,20 @@ const CATEGORIES = [
   { label: "Western", movie: 37 },
 ];
 
-/** Ligne de tags qui défile en boucle infinie. Pause au survol/focus ; défilement manuel si mouvement réduit. */
-function InfiniteTagRow({ items, onSelect, activeLabel }) {
-  const reduce = useReducedMotion();
-  const x = useMotionValue(0);
-  const paused = useRef(false);
-  const trackRef = useRef(null);
-  const SPEED = 50; // px/s
-
-  useAnimationFrame((_, delta) => {
-    if (reduce || paused.current) return;
-    const track = trackRef.current;
-    if (!track) return;
-    const halfW = track.scrollWidth / 2;
-    let next = x.get() - (SPEED * delta) / 1000;
-    if (next <= -halfW) next += halfW;
-    x.set(next);
-  });
-
-  const copies = reduce ? [items] : [items, items];
-
+function GenreTagRow({ items, onSelect, activeLabel }) {
   return (
-    <div
-      className={`select-none py-1.5 ${reduce ? "overflow-x-auto [scrollbar-width:none] px-4 sm:px-6 md:px-10" : "overflow-hidden"}`}
-      onMouseEnter={() => { paused.current = true; }}
-      onMouseLeave={() => { paused.current = false; }}
-      onFocus={() => { paused.current = true; }}
-      onBlur={() => { paused.current = false; }}
-    >
-      <motion.div ref={trackRef} className="flex w-max gap-2 pr-2" style={{ x }}>
-        {copies.map((list, copy) =>
-          list.map((cat) => (
-            <button
-              key={`${copy}-${cat.label}`}
-              onClick={() => onSelect(cat.label)}
-              aria-hidden={copy > 0 || undefined}
-              tabIndex={copy > 0 ? -1 : undefined}
-              aria-pressed={activeLabel === cat.label}
-              className="btn-chip"
-            >
-              {cat.label}
-            </button>
-          ))
-        )}
-      </motion.div>
+    <div className="px-4 sm:px-6 md:px-10 flex flex-wrap gap-2 py-1.5">
+      {items.map((cat) => (
+        <button
+          key={cat.label}
+          type="button"
+          onClick={() => onSelect(cat.label)}
+          aria-pressed={activeLabel === cat.label}
+          className="btn-chip"
+        >
+          {cat.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -107,7 +77,7 @@ function FilterSelect({ icon, label, value, onChange, options }) {
       <select
         value={value}
         onChange={onChange}
-        className="appearance-none bg-white/[0.04] ring-1 ring-inset ring-white/[0.09] hover:ring-white/20 focus:ring-2 focus:ring-cine-soft/70 text-xs sm:text-sm text-white/85 rounded-full pl-9 pr-9 py-2 outline-none transition cursor-pointer"
+        className="bg-white/[0.04] ring-1 ring-inset ring-white/[0.09] hover:ring-white/20 focus:ring-2 focus:ring-emerald-400/60 text-xs sm:text-sm text-white/85 rounded-xl pl-9 pr-4 py-2 outline-none transition-colors cursor-pointer"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value} className="bg-[#111116] text-white">
@@ -116,13 +86,13 @@ function FilterSelect({ icon, label, value, onChange, options }) {
         ))}
       </select>
       <Icon name={icon} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45" />
-      <Icon name="chevronDown" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/45" />
     </label>
   );
 }
 
 export default function Discover() {
   useSeo("Découvrir", "Films à l'affiche, sorties en streaming, prochaines sorties et tout le catalogue par genre.");
+  const [searchParams] = useSearchParams();
   const [sort, setSort] = useState("popularity");
   const [minRating, setMinRating] = useState("");
   const [year, setYear] = useState("");
@@ -188,13 +158,20 @@ export default function Discover() {
     }
   }
 
+  useEffect(() => {
+    const requested = searchParams.get("genre");
+    if (!requested) return;
+    const match = CATEGORIES.find((c) => c.label.toLowerCase() === requested.toLowerCase());
+    if (match) jumpTo(match.label);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   return (
     <div className="pt-10 pb-16">
-      <motion.div className="px-4 sm:px-6 md:px-10 mb-8 section-glow" initial="hidden" animate="show" variants={stagger(0.08)}>
+      <motion.div className="px-4 sm:px-6 md:px-10 mb-8" initial="hidden" animate="show" variants={stagger(0.08)}>
         <motion.div variants={riseItem} className="flex items-center gap-2 mb-3">
-          <span className="w-1.5 h-1.5 rounded-full bg-cine-soft animate-ping" />
-          <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-cine-soft font-semibold">
-            EXPLORATION & CATALOGUE
+          <span className="text-xs font-medium text-emerald-400">
+            Exploration et catalogue
           </span>
         </motion.div>
 
@@ -212,9 +189,9 @@ export default function Discover() {
         </motion.div>
       </motion.div>
 
-      {/* Rangée de tags défilante */}
+      {/* Rangée de genres */}
       <div className="mb-6">
-        <InfiniteTagRow items={CATEGORIES} onSelect={jumpTo} activeLabel={activeCategory} />
+        <GenreTagRow items={CATEGORIES} onSelect={jumpTo} activeLabel={activeCategory} />
       </div>
 
       {/* Barre de filtres interactive (Originkit SegmentedControl + Selects) */}
@@ -315,7 +292,7 @@ export default function Discover() {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             aria-label="Remonter en haut de la page"
             title="Remonter en haut"
-            className="fixed bottom-32 sm:bottom-20 right-5 z-40 w-11 h-11 rounded-full border border-emerald-400/40 bg-[#11121a]/92 text-white flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(0,0,0,0.85),0_0_24px_-6px_rgba(16,185,129,0.45)] backdrop-blur-xl hover:bg-emerald-500 hover:text-black transition-colors"
+            className="fixed bottom-20 sm:bottom-6 right-5 z-40 w-10 h-10 rounded-full border border-white/15 bg-[#15141c]/95 text-white/85 flex items-center justify-center backdrop-blur-md hover:bg-white/10 hover:text-white transition-colors"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5" aria-hidden="true">
               <path d="M12 19V5" />

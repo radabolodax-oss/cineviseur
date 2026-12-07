@@ -92,8 +92,8 @@ function App() {
               <Route path="/cgu" element={page(<Terms />)} />
               <Route path="/mentions-legales" element={page(<LegalNotice />)} />
               <Route path="/contact" element={page(<Contact />)} />
-              <Route path="/test-portant" element={page(<TestPortant />)} />
-              <Route path="/labo" element={page(<Labo />)} />
+              {import.meta.env.DEV && <Route path="/test-portant" element={page(<TestPortant />)} />}
+              {import.meta.env.DEV && <Route path="/labo" element={page(<Labo />)} />}
               <Route path="*" element={page(<NotFound />)} />
             </Routes>
           </main>

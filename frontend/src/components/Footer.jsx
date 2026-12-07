@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { SITE, AFFILIATE } from "../lib/site";
+import { AFFILIATE } from "../lib/site";
 import { Logo } from "./Navbar";
 import { useInstall } from "./InstallGuide";
 import Icon from "./Icon";

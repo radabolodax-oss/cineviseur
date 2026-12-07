@@ -300,15 +300,15 @@ export default function Watchlist() {
       </motion.div>
 
       {/* Portant 3D de la collection personnelle */}
-      {loaded && items.filter((it) => it.poster_path).length > 0 && (
+      {loaded && list.filter((it) => it.poster_path).length > 0 && (
         <div className="mb-10">
           <PosterRack
             sectionIndex="MA"
-            sectionLabel="MA COLLECTION"
+            sectionLabel="Ma collection"
             sectionTitle="Votre portant personnel"
-            subtitle={`${items.length} titre${items.length > 1 ? "s" : ""} dans votre espace CineViseur`}
+            subtitle={`${list.length} titre${list.length > 1 ? "s" : ""} dans votre espace CineViseur`}
             accent="emerald"
-            items={items
+            items={list
               .filter((it) => it.poster_path)
               .slice(0, 16)
               .map((it) => ({

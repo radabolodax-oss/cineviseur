@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import Icon from "./Icon";
 import { SPRING } from "../lib/motionTokens";
 import { play } from "../lib/feedback";

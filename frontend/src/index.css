@@ -58,8 +58,7 @@ body {
 h1, h2, h3, .font-display {
   font-family: "Clash Display", sans-serif;
   text-wrap: balance;
-  word-spacing: 0.12em;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -91,43 +90,43 @@ select {
 }
 
 @layer components {
-  /* Boutons épurés, doux et tactiles (sans gimmicks de micro-plaques 3D) */
+  /* Boutons sobres et tactiles */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-semibold rounded-2xl disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cine-soft/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cine-ink;
-    transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium rounded-xl disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cine-ink;
+    transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .btn-primary {
-    @apply btn px-6 py-3 text-white font-semibold bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 shadow-[0_6px_20px_-4px_rgba(16,185,129,0.35)] hover:shadow-[0_8px_24px_-4px_rgba(16,185,129,0.45)] active:scale-[0.98];
+    @apply btn px-5 py-2.5 text-[#08120e] font-semibold bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98];
   }
 
   .btn-light {
-    @apply btn px-6 py-3 text-[#0c0b12] font-semibold bg-[#f5f4ef] hover:bg-white shadow-[0_4px_16px_rgba(255,255,255,0.08)] active:scale-[0.98];
+    @apply btn px-5 py-2.5 text-[#0c0b12] font-semibold bg-[#f5f4ef] hover:bg-white active:scale-[0.98];
   }
 
   .btn-ghost {
-    @apply btn px-5 py-3 text-[#f5f4ef] font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.14] active:scale-[0.98] shadow-sm;
+    @apply btn px-4 py-2.5 text-[#f5f4ef] font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] active:scale-[0.98];
   }
 
   .btn-danger {
-    @apply btn px-5 py-3 text-white bg-rose-600/90 hover:bg-rose-500 shadow-[0_6px_20px_rgba(225,29,72,0.3)] active:scale-[0.98];
+    @apply btn px-4 py-2.5 text-white bg-rose-600 hover:bg-rose-500 active:scale-[0.98];
   }
 
-  /* Puces de filtre adoucies et feutrées */
+  /* Puces de filtre sobres */
   .btn-chip {
-    @apply btn shrink-0 px-4 py-2 !font-medium text-white/70 bg-white/[0.035] border border-white/[0.07] hover:bg-white/[0.07] hover:text-white active:scale-95 transition-all;
+    @apply btn shrink-0 px-3.5 py-1.5 !font-medium text-white/70 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white active:scale-[0.98];
   }
   .btn-chip[aria-pressed="true"],
   .btn-chip.is-active {
-    @apply text-emerald-300 !font-semibold bg-emerald-500/15 border-emerald-500/40 shadow-[0_0_16px_rgba(16,185,129,0.2)];
+    @apply text-emerald-300 !font-medium bg-emerald-500/15 border-emerald-400/40;
   }
 
   .btn-icon {
-    @apply flex items-center justify-center w-10 h-10 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/75 hover:bg-white/[0.09] hover:text-white transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cine-soft;
+    @apply flex items-center justify-center w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white/75 hover:bg-white/[0.09] hover:text-white transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60;
   }
 
   .link {
-    @apply text-cine-soft underline underline-offset-4 decoration-cine-soft/40 hover:decoration-cine-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cine-soft rounded-sm;
+    @apply text-emerald-400 underline underline-offset-4 decoration-emerald-400/40 hover:decoration-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 rounded-sm;
   }
 
   .label {
@@ -135,68 +134,38 @@ select {
   }
 
   .input {
-    @apply w-full bg-white/[0.035] border border-white/[0.08] rounded-2xl px-4 py-3 outline-none text-[#f5f4ef] placeholder:text-white/40 transition focus:border-cine-soft/50 focus:bg-white/[0.06];
+    @apply w-full bg-white/[0.04] border border-white/[0.09] rounded-xl px-4 py-2.5 outline-none text-[#f5f4ef] placeholder:text-white/40 transition-colors focus:border-emerald-400/60 focus:bg-white/[0.06];
   }
 
   .panel {
-    @apply rounded-3xl backdrop-blur-xl shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)];
-    background:
-      radial-gradient(120% 130% at 10% 0%, rgba(124, 92, 224, 0.18), transparent 60%),
-      linear-gradient(180deg, rgba(32, 27, 48, 0.94), rgba(18, 16, 28, 0.96));
+    @apply rounded-2xl backdrop-blur-xl border border-white/[0.08] bg-[#14131a]/95;
   }
 
-  /* Surfaces ambiantes : plus de cadre, la profondeur vient d'une lueur interne.
-     Une seule variable (--glow) change la teinte de la lumière d'un bloc à l'autre. */
+  /* Surfaces neutres teintées salle obscure : hiérarchie par paliers et bordures fines (sans lueurs colorées) */
   .surface {
-    --glow: 124, 92, 224;
-    background:
-      radial-gradient(120% 130% at 8% 0%, rgba(var(--glow), 0.17), transparent 58%),
-      radial-gradient(90% 120% at 100% 100%, rgba(255, 255, 255, 0.035), transparent 62%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.018) 60%, rgba(255, 255, 255, 0.01));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 24px 56px -32px rgba(0, 0, 0, 0.8);
+    background-color: #14131a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  /* Teintes de lueur : chaque famille de contenu a la sienne, sans jamais crier. */
-  .surface-emerald {
-    --glow: 16, 185, 129;
-  }
-  .surface-amber {
-    --glow: 245, 158, 11;
-  }
-  .surface-rose {
-    --glow: 244, 114, 182;
-  }
+  .surface-emerald,
+  .surface-amber,
+  .surface-rose,
   .surface-sky {
-    --glow: 56, 189, 248;
+    background-color: #14131a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  /* Variante feutrée pour les lignes, les encarts courts et les états vides. */
   .surface-quiet {
-    --glow: 124, 92, 224;
-    background:
-      radial-gradient(130% 150% at 0% 0%, rgba(var(--glow), 0.1), transparent 62%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.038), rgba(255, 255, 255, 0.014));
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
   }
 
-  /* Lueur de section : une lumière qui tombe du haut, sans rien encadrer. */
   .section-glow {
     position: relative;
-    isolation: isolate;
-  }
-  .section-glow::before {
-    content: "";
-    position: absolute;
-    inset: -14% 0 auto 0;
-    height: 340px;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(52% 100% at 50% 0%, rgba(var(--glow, 124, 92, 224), 0.14), transparent 72%);
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/80;
+    @apply inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/75;
   }
 
   .page-title {

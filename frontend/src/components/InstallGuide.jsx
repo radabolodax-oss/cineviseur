@@ -8,8 +8,6 @@ import { AnimatePresence, motion } from "motion/react";
 import Icon from "./Icon";
 import { SPRING } from "../lib/motionTokens";
 
-const DISMISS_KEY = "cv_install_hidden";
-
 export function detectPlatform() {
   if (typeof navigator === "undefined") return "windows";
   const ua = navigator.userAgent;
@@ -26,14 +24,6 @@ export function isStandalone() {
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true
   );
-}
-
-function readDismissed() {
-  try {
-    return localStorage.getItem(DISMISS_KEY) === "1";
-  } catch {
-    return false;
-  }
 }
 
 const InstallContext = createContext({
@@ -54,13 +44,11 @@ export function InstallProvider({ children }) {
   );
   const [installed, setInstalled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(true);
   const [platform, setPlatform] = useState("windows");
 
   useEffect(() => {
     setPlatform(detectPlatform());
     setInstalled(isStandalone());
-    setHidden(readDismissed());
 
     if (window.__cvInstallPrompt) {
       setDeferred(window.__cvInstallPrompt);
@@ -118,15 +106,6 @@ export function InstallProvider({ children }) {
     setOpen(true);
   }, []);
 
-  const dismiss = useCallback(() => {
-    setHidden(true);
-    try {
-      localStorage.setItem(DISMISS_KEY, "1");
-    } catch {
-      // ignore
-    }
-  }, []);
-
   const value = useMemo(
     () => ({
       platform,
@@ -142,43 +121,15 @@ export function InstallProvider({ children }) {
     <InstallContext.Provider value={value}>
       {children}
       {!installed && (
-        <>
-          <InstallPill hidden={hidden} onAction={handleInstall} onDismiss={dismiss} />
-          <InstallModal
-            open={open}
-            onClose={() => setOpen(false)}
-            platform={platform}
-            canInstall={Boolean(deferred)}
-            onDirectInstall={handleInstall}
-          />
-        </>
+        <InstallModal
+          open={open}
+          onClose={() => setOpen(false)}
+          platform={platform}
+          canInstall={Boolean(deferred)}
+          onDirectInstall={handleInstall}
+        />
       )}
     </InstallContext.Provider>
-  );
-}
-
-/** Pastille discrète en bas à droite. */
-function InstallPill({ hidden, onAction, onDismiss }) {
-  return (
-    <AnimatePresence>
-      {!hidden && (
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          transition={SPRING}
-          className="fixed z-30 right-4 sm:right-6 bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:bottom-6 flex items-center gap-1 panel p-1.5 pl-3 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.7)]"
-        >
-          <button onClick={onAction} className="flex items-center gap-2 text-sm font-medium text-white/85 hover:text-white transition-colors">
-            <Icon name="download" className="w-4 h-4 text-cine-soft" weight="bold" />
-            Installer l'application
-          </button>
-          <button onClick={onDismiss} className="btn-icon !w-7 !h-7" aria-label="Masquer">
-            <Icon name="x" className="w-3 h-3" />
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
   );
 }
 

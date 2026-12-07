@@ -29,7 +29,7 @@ export default function SegmentedControl({
   return (
     <div
       role="tablist"
-      className={`inline-flex items-center rounded-full bg-white/[0.04] p-1 border border-transparent backdrop-blur-xl shadow-inner ${sizeClasses[size] || sizeClasses.md} ${className}`}
+      className={`inline-flex items-center rounded-xl bg-white/[0.04] p-1 border border-white/[0.08] ${sizeClasses[size] || sizeClasses.md} ${className}`}
     >
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -45,15 +45,15 @@ export default function SegmentedControl({
                 onChange(option.value);
               }
             }}
-            className={`relative rounded-full font-medium transition-colors duration-200 outline-none select-none focus-visible:ring-2 focus-visible:ring-cine-soft ${
+            className={`relative rounded-lg font-medium transition-colors duration-200 outline-none select-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
               itemPadding[size] || itemPadding.md
-            } ${isSelected ? "text-white font-semibold" : "text-white/60 hover:text-white/90"}`}
+            } ${isSelected ? "text-white font-medium" : "text-white/60 hover:text-white/90"}`}
           >
             {isSelected && (
               <motion.span
                 layoutId={layoutId}
                 transition={SPRING}
-                className="absolute inset-0 rounded-full bg-cine-violet shadow-[0_4px_16px_rgba(124,92,224,0.45)] ring-1 ring-white/20"
+                className="absolute inset-0 rounded-lg bg-white/[0.12] border border-white/[0.12]"
               />
             )}
             <span className="relative z-10 flex items-center gap-1.5">

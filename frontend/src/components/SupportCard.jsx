@@ -5,21 +5,19 @@ export default function SupportCard() {
   const kofiUrl = AFFILIATE.kofiUrl || "https://ko-fi.com/cineviseur";
 
   return (
-    <article className="p-6 sm:p-7 rounded-3xl surface surface-amber mt-8" aria-label="Soutenir CineViseur">
+    <article className="p-6 sm:p-7 rounded-2xl surface mt-8" aria-label="Soutenir CineViseur">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium mb-3">
-            <span>☕ Projet Indépendant</span>
-            <span>•</span>
-            <span>Don Libre</span>
-          </div>
+          <p className="text-xs font-medium text-emerald-400 mb-2">
+            Projet indépendant · Don libre
+          </p>
 
           <h3 className="font-display font-semibold text-lg sm:text-xl text-white">
-            Vous aimez CineViseur ? Soutenez le projet !
+            Vous aimez CineViseur ? Soutenez le projet
           </h3>
 
           <p className="mt-1.5 text-xs sm:text-sm text-white/65 leading-relaxed">
-            CineViseur est conçu avec passion par un développeur indépendant : zéro revente de vos données, fonctionnement local-first respectueux de votre vie privée. Si l'application vous rend service, vous pouvez m'offrir un café pour aider à payer les serveurs !
+            CineViseur est développé de manière indépendante, sans revente de données et avec un stockage local dans votre navigateur. Vous pouvez soutenir l'hébergement avec un don libre.
           </p>
         </div>
 
@@ -28,10 +26,10 @@ export default function SupportCard() {
             href={kofiUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-105 text-[#0c0b12] font-bold text-sm shadow-[0_6px_20px_-4px_rgba(245,158,11,0.4)] active:scale-[0.98] transition-all"
+            className="btn-ghost !px-5 !py-2.5 text-sm"
           >
-            <span>Offrir un café</span>
-            <span>☕</span>
+            <Icon name="heart" className="w-4 h-4 text-emerald-400" />
+            <span>Soutenir sur Ko-fi</span>
           </a>
         </div>
       </div>

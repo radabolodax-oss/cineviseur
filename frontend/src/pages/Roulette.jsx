@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
+import { Link, useSearchParams } from "react-router-dom";
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
 import { api } from "../lib/api";
 import { mediaTitle, mediaYear, tmdbImage } from "../lib/tmdb";
 import { libraryKey, setLibraryStatus } from "../lib/library";
@@ -9,9 +9,8 @@ import useLibrary from "../hooks/useLibrary";
 import useSeo from "../hooks/useSeo";
 import Icon from "../components/Icon";
 import SegmentedControl from "../components/SegmentedControl";
-import SpotlightCard from "../components/SpotlightCard";
 import CinemaOracle from "../components/CinemaOracle";
-import { KineticTitle, Magnetic } from "../components/motion";
+import { Magnetic } from "../components/motion";
 import { EASE_OUT, SPRING } from "../lib/motionTokens";
 
 const GENRES = [
@@ -223,20 +222,20 @@ export default function Roulette() {
   };
 
   return (
-    <div className="pt-12 pb-24 overflow-hidden">
+    <div className="pt-8 pb-20 overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 text-center">
-        <KineticTitle text="Ce soir, on regarde quoi ?" className="page-title mb-3" />
-        <p className="text-white/60 max-w-lg mx-auto mb-8">
+        <h1 className="page-title mb-3">Ce soir, on regarde quoi ?</h1>
+        <p className="text-white/60 max-w-lg mx-auto mb-6">
           La roulette choisit pour toi, ou compare ta liste avec celle d'un ami pour trouver le film parfait pour votre soirée.
         </p>
 
         {/* Sélecteur de mode : L'Oracle vs La Bobine vs Soirée Duo */}
-        <div className="flex justify-center mb-8">
+        <div className="flex justify-center mb-6">
           <SegmentedControl
             options={[
-              { value: "oracle", label: "L'Oracle Particulaire", icon: "✨" },
-              { value: "reel", label: "La Bobine Rétro", icon: "🎰" },
-              { value: "duo", label: "Soirée Duo (Match à 2)", icon: "👥" },
+              { value: "oracle", label: "Oracle" },
+              { value: "reel", label: "Bobine rétro" },
+              { value: "duo", label: "Soirée Duo" },
             ]}
             value={mode}
             onChange={setMode}
@@ -248,39 +247,38 @@ export default function Roulette() {
 
       {mode === "duo" ? (
         <div className="max-w-xl mx-auto px-4 text-center">
-          <div className="p-6 rounded-3xl surface backdrop-blur-xl mb-8">
-            <span className="text-4xl block mb-3">🍿🤝</span>
-            <h3 className="font-display font-bold text-xl text-white mb-2">Trouver un film en commun</h3>
+          <div className="p-6 rounded-2xl surface mb-8">
+            <h3 className="font-display font-semibold text-xl text-white mb-2">Trouver un film en commun</h3>
             <p className="text-sm text-white/60 mb-6">
-              Partagez votre lien avec la personne avec qui vous voulez regarder un film. CineViseur comparera vos listes en direct pour trouver vos envies communes !
+              Partagez votre lien avec la personne avec qui vous voulez regarder un film pour comparer vos envies communes.
             </p>
 
             <Link
               to="/swipe?duo=1"
-              className="btn-primary w-full py-3.5 text-sm font-semibold flex items-center justify-center gap-2 mb-4 !bg-gradient-to-r !from-pink-500 !to-cine-violet shadow-lg shadow-pink-500/25"
+              className="btn-primary w-full py-3 text-sm mb-3"
             >
               <Icon name="heart" className="w-4 h-4" weight="fill" />
-              <span>Lancer un Match Duo en direct (Swipe à 2)</span>
+              <span>Lancer un Match Duo en direct</span>
             </Link>
 
             <button
               type="button"
               onClick={handleShareDuo}
-              className="btn-ghost w-full py-3 text-sm font-semibold flex items-center justify-center gap-2 mb-4 !bg-white/10 hover:!bg-white/15"
+              className="btn-ghost w-full py-3 text-sm mb-4"
             >
               <Icon name="share" className="w-4 h-4" />
-              <span>{duoCopied ? "Lien copié dans le presse-papier !" : "Partager ma liste à un ami"}</span>
+              <span>{duoCopied ? "Lien copié dans le presse-papier" : "Partager ma liste à un ami"}</span>
             </button>
 
             <div className="relative my-6 text-center">
-              <span className="bg-cine-ink px-3 text-xs text-white/40 uppercase tracking-widest relative z-10">ou coller son lien</span>
+              <span className="bg-[#14131a] px-3 text-xs text-white/45 relative z-10">ou coller son lien</span>
               <div className="absolute inset-x-0 top-1/2 border-t border-white/[0.08]" />
             </div>
 
             <form onSubmit={handleCompareCode} className="flex gap-2">
               <input
                 type="text"
-                placeholder="Coller le lien de votre ami ici..."
+                placeholder="Coller le lien de votre ami"
                 value={partnerCode}
                 onChange={(e) => setPartnerCode(e.target.value)}
                 className="input flex-1 !text-xs !py-2.5"
@@ -292,22 +290,21 @@ export default function Roulette() {
           </div>
 
           {selectedMatch && (
-            <div className="mb-8 p-6 rounded-3xl bg-gradient-to-b from-pink-500/20 to-cine-violet/20 border border-pink-500/40 text-center shadow-[0_20px_50px_rgba(236,72,153,0.25)]">
-              <span className="text-4xl block mb-2 animate-bounce">🎉🍿</span>
-              <p className="text-xs uppercase font-mono tracking-widest text-pink-400 font-bold mb-1">C'est un Match Duo !</p>
-              <h3 className="font-display font-bold text-2xl text-white mb-2">{selectedMatch.title || selectedMatch.name}</h3>
-              <p className="text-xs text-white/70 mb-4">Vous êtes d'accord pour regarder ce film ce soir !</p>
+            <div className="mb-8 p-6 rounded-2xl surface border-emerald-400/40 text-center">
+              <p className="text-xs font-medium text-emerald-400 mb-1">Match Duo</p>
+              <h3 className="font-display font-semibold text-2xl text-white mb-2">{selectedMatch.title || selectedMatch.name}</h3>
+              <p className="text-xs text-white/70 mb-4">Vous êtes d'accord pour regarder ce film ce soir.</p>
               <div className="flex justify-center gap-3">
                 <Link
                   to={`/title/${selectedMatch.media_type || "movie"}/${selectedMatch.id || selectedMatch.media_id}`}
-                  className="btn-primary !px-5 !py-2.5 text-xs font-semibold"
+                  className="btn-primary !px-5 !py-2.5 text-xs"
                 >
                   <Icon name="play" className="w-4 h-4" />
-                  <span>Voir la fiche & streaming</span>
+                  <span>Voir la fiche et streaming</span>
                 </Link>
                 <button
                   onClick={() => setSelectedMatch(null)}
-                  className="btn-ghost !px-4 !py-2.5 text-xs font-semibold text-white/60"
+                  className="btn-ghost !px-4 !py-2.5 text-xs text-white/60"
                 >
                   Choisir un autre
                 </button>

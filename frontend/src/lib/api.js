@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000" : "");
+const API_URL = import.meta.env.VITE_API_URL || "";
 
 const SORT_FIELDS = {
   movie: {
@@ -71,16 +71,8 @@ const LOCAL_USER = {
   email: "",
 };
 
-function currentLocalUser() {
-  return LOCAL_USER;
-}
-
-function requireLocalUser() {
-  return LOCAL_USER;
-}
-
 async function request(path, { method = "GET", body, fallback } = {}) {
-  // En mode autonome (Netlify sans serveur backend distant), les opérations
+  // En mode autonome (sans serveur backend distant), les opérations
   // de compte et de listes utilisent directement le stockage local sécurisé (0 latence, 100% autonome).
   if (
     !API_URL &&
@@ -96,11 +88,11 @@ async function request(path, { method = "GET", body, fallback } = {}) {
 
   const PROD_FALLBACK_URL = "https://cineviseur.vercel.app";
 
-  async function executeFetch(baseUrl) {
+  async function executeFetch(baseUrl, withCredentials = true) {
     return await fetch(`${baseUrl}${path}`, {
       method,
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      ...(withCredentials ? { credentials: "include" } : {}),
+      headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
   }
@@ -108,12 +100,12 @@ async function request(path, { method = "GET", body, fallback } = {}) {
   try {
     let res;
     try {
-      res = await executeFetch(API_URL);
+      res = await executeFetch(API_URL, Boolean(API_URL));
     } catch (fetchErr) {
-      // Si le backend local n'est pas démarré en développement, basculer instantanément sur l'API en ligne
+      // Si le backend local n'est pas démarré en développement, basculer sur l'API en ligne sans credentials CORS
       if (API_URL && API_URL !== PROD_FALLBACK_URL && (path.startsWith("/api/tmdb") || path.startsWith("/api/cinemas"))) {
         try {
-          res = await executeFetch(PROD_FALLBACK_URL);
+          res = await executeFetch(PROD_FALLBACK_URL, false);
         } catch {
           throw fetchErr;
         }

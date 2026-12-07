@@ -9,39 +9,31 @@ import { SPRING } from "../lib/motionTokens";
 const MOODS = [
   {
     id: "popcorn",
-    emoji: "🍿",
-    label: "Popcorn & Évasion",
-    subtitle: "Grand spectacle & Aventure",
-    genre: "28", // Action / Aventure
-    color: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-amber-300",
-    activeColor: "bg-amber-500/20 border-amber-500/50 text-amber-200 ring-2 ring-amber-500/30",
+    icon: "popcorn",
+    label: "Popcorn et évasion",
+    subtitle: "Grand spectacle et aventure",
+    genre: "28",
   },
   {
     id: "cozy",
-    emoji: "🛋️",
-    label: "Douceur & Plaid",
-    subtitle: "Feel-good, rires & réconfort",
-    genre: "35", // Comédie / Romance
-    color: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-emerald-300",
-    activeColor: "bg-emerald-500/20 border-emerald-500/50 text-emerald-200 ring-2 ring-emerald-500/30",
+    icon: "heart",
+    label: "Douceur et plaid",
+    subtitle: "Comédie, rires et réconfort",
+    genre: "35",
   },
   {
     id: "mystery",
-    emoji: "🧠",
-    label: "Enquête & Mystère",
-    subtitle: "Tension, complot & Mindfuck",
-    genre: "9648", // Mystère / Thriller
-    color: "from-indigo-500/20 to-blue-500/10 border-indigo-500/30 text-indigo-300",
-    activeColor: "bg-indigo-500/20 border-indigo-500/50 text-indigo-200 ring-2 ring-indigo-500/30",
+    icon: "compass",
+    label: "Enquête et mystère",
+    subtitle: "Tension, complot et thriller",
+    genre: "9648",
   },
   {
     id: "thrill",
-    emoji: "⚡",
-    label: "Frissons & Suspense",
-    subtitle: "Peur, sueurs froides & adrénaline",
-    genre: "27", // Horreur
-    color: "from-rose-500/20 to-purple-500/10 border-rose-500/30 text-rose-300",
-    activeColor: "bg-rose-500/20 border-rose-500/50 text-rose-200 ring-2 ring-rose-500/30",
+    icon: "film",
+    label: "Frissons et suspense",
+    subtitle: "Horreur et adrénaline",
+    genre: "27",
   },
 ];
 
@@ -88,22 +80,20 @@ export default function MoodInspirer() {
 
   return (
     <section className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 my-16" aria-label="Inspirateur ciné du soir">
-      <div className="rounded-3xl p-6 sm:p-8 md:p-10 bg-gradient-to-br from-[#181528]/95 via-[#151221]/95 to-[#12101b]/95 border border-transparent shadow-[0_16px_40px_rgba(0,0,0,0.35)] relative overflow-hidden">
+      <div className="rounded-2xl p-6 sm:p-8 md:p-10 surface relative overflow-hidden">
         
         {/* En-tête */}
         <div className="max-w-2xl mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cine-soft/15 border border-cine-soft/30 text-cine-soft text-xs font-semibold mb-3">
-            <span>✨ Inspirateur du Soir</span>
-            <span>•</span>
-            <span>En panne d'idées ?</span>
-          </div>
+          <p className="text-xs font-medium text-emerald-400 mb-2">
+            Inspirateur du soir · En panne d'idées ?
+          </p>
 
           <h3 className="font-display font-semibold text-2xl sm:text-3xl text-white tracking-tight">
             Quelle est votre ambiance ce soir ?
           </h3>
 
           <p className="mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">
-            Choisissez votre humeur en 1 clic. CineViseur vous sélectionne instantanément la pépite idéale avec sa note et où la regarder.
+            Choisissez votre humeur en un clic pour obtenir une recommandation notée et où la regarder.
           </p>
         </div>
 
@@ -116,17 +106,19 @@ export default function MoodInspirer() {
                 key={m.id}
                 type="button"
                 onClick={() => handleSelectMood(m)}
-                className={`p-4 rounded-2xl border text-left transition-all active:scale-[0.98] ${
+                className={`p-4 rounded-xl border text-left transition-colors active:scale-[0.98] ${
                   isSelected
-                    ? m.activeColor
-                    : "bg-white/[0.03] hover:bg-white/[0.06] border-white/10 text-white/80"
+                    ? "bg-emerald-500/15 border-emerald-400/45 text-white"
+                    : "bg-white/[0.03] hover:bg-white/[0.06] border-white/[0.08] text-white/80"
                 }`}
               >
-                <span className="text-2xl sm:text-3xl block mb-2">{m.emoji}</span>
+                <div className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center mb-3 text-white/75">
+                  <Icon name={m.icon} className="w-4 h-4" />
+                </div>
                 <span className="font-display font-semibold text-sm sm:text-base text-white block">
                   {m.label}
                 </span>
-                <span className="text-[11px] text-white/50 block mt-0.5 line-clamp-1">
+                <span className="text-xs text-white/50 block mt-0.5 line-clamp-1">
                   {m.subtitle}
                 </span>
               </button>
@@ -142,10 +134,10 @@ export default function MoodInspirer() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="p-8 rounded-2xl surface-quiet flex items-center justify-center gap-3 text-white/60 text-sm"
+              className="p-8 rounded-xl surface-quiet flex items-center justify-center gap-3 text-white/60 text-sm"
             >
-              <span className="animate-spin text-xl">⏳</span>
-              <span>Recherche de la meilleure pépite...</span>
+              <span className="w-4 h-4 rounded-full border-2 border-white/25 border-t-emerald-400 animate-spin" />
+              <span>Recherche d'un film correspondant...</span>
             </motion.div>
           )}
 

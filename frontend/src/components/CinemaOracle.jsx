@@ -774,44 +774,33 @@ export default function CinemaOracle({ onSpin, spinning, winner, onReset, onAddW
         className="absolute inset-0 w-full h-full pointer-events-none z-0"
       />
 
-      {/* Lueur cosmique et aura d'ambiance */}
-      <div
-        className="pointer-events-none absolute w-[480px] h-[480px] rounded-full bg-gradient-to-tr from-cine-violet/25 via-emerald-500/15 to-transparent blur-3xl opacity-60"
-        aria-hidden="true"
-      />
-
       {/* Révélation du film au centre quand il est trouvé */}
       <AnimatePresence mode="wait">
         {winner && !spinning ? (
           <motion.div
             key="winner-card"
-            initial={{ opacity: 0, scale: 0.8, y: 30 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 15 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, scale: 0.96, y: 10 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-20 max-w-lg mx-auto px-4 w-full"
           >
-            <div className="p-6 sm:p-8 rounded-3xl bg-[#0e0d18]/90 border border-emerald-500/30 shadow-[0_20px_60px_rgba(0,0,0,0.9)] backdrop-blur-2xl text-center relative overflow-hidden group">
-              {/* Rayonnement holographique */}
-              <div className="absolute -top-24 -left-24 w-48 h-48 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none" />
-              <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-cine-violet/30 rounded-full blur-2xl pointer-events-none" />
+            <div className="p-6 sm:p-8 rounded-2xl bg-[#111018]/95 border border-white/[0.1] backdrop-blur-xl text-center relative overflow-hidden">
+              <p className="text-xs font-medium text-emerald-400 mb-3">
+                Sélection du soir
+              </p>
 
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold uppercase tracking-wider mb-4">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span>L'Oracle a parlé</span>
-              </div>
-
-              <h2 className="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight leading-tight mb-2 drop-shadow-md">
+              <h2 className="font-display font-semibold text-3xl sm:text-4xl text-white tracking-tight leading-tight mb-2">
                 {winner.title || winner.name}
               </h2>
 
-              <p className="text-xs sm:text-sm text-white/60 font-mono mb-4">
+              <p className="text-xs sm:text-sm text-white/60 font-mono tabular-nums mb-4">
                 {(winner.release_date || winner.first_air_date || "").slice(0, 4)}
-                {winner.vote_average ? ` • ★ ${(winner.vote_average / 2).toFixed(1)}/5` : ""}
+                {winner.vote_average ? ` · ${(winner.vote_average / 2).toFixed(1)}/5` : ""}
               </p>
 
               {winner.overview && (
-                <p className="text-white/75 text-xs sm:text-sm leading-relaxed line-clamp-3 mb-6 font-light max-w-md mx-auto">
+                <p className="text-white/75 text-xs sm:text-sm leading-relaxed line-clamp-3 mb-6 max-w-md mx-auto">
                   {winner.overview}
                 </p>
               )}
@@ -819,17 +808,17 @@ export default function CinemaOracle({ onSpin, spinning, winner, onReset, onAddW
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={`/title/${winner.title ? "movie" : "tv"}/${winner.id}`}
-                  className="btn-primary !px-5 !py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg shadow-cine-violet/25"
+                  className="btn-primary !px-5 !py-2.5 text-xs sm:text-sm"
                 >
                   <Icon name="play" className="w-4 h-4" />
-                  <span>Voir la fiche & streaming</span>
+                  <span>Voir la fiche et streaming</span>
                 </a>
 
                 {onAddWinner && (
                   <button
                     onClick={onAddWinner}
                     disabled={added}
-                    className="btn-ghost !px-4 !py-2.5 text-xs sm:text-sm font-semibold !bg-white/[0.08] hover:!bg-white/[0.14] border border-white/15"
+                    className="btn-ghost !px-4 !py-2.5 text-xs sm:text-sm"
                   >
                     <Icon name={added ? "check" : "plus"} className="w-4 h-4 text-emerald-400" />
                     <span>{added ? "Dans ma liste" : "Ajouter à ma liste"}</span>
@@ -838,9 +827,9 @@ export default function CinemaOracle({ onSpin, spinning, winner, onReset, onAddW
 
                 <button
                   onClick={resetOracle}
-                  className="btn-ghost !px-4 !py-2.5 text-xs sm:text-sm font-semibold !bg-white/[0.05] hover:!bg-white/[0.1] border border-white/10 text-white/70"
+                  className="btn-ghost !px-4 !py-2.5 text-xs sm:text-sm text-white/70"
                 >
-                  <Icon name="sparkle" className="w-4 h-4 text-amber-300" />
+                  <Icon name="aperture" className="w-4 h-4 text-white/60" />
                   <span>Relancer</span>
                 </button>
               </div>
@@ -849,35 +838,29 @@ export default function CinemaOracle({ onSpin, spinning, winner, onReset, onAddW
         ) : (
           <motion.div
             key="oracle-hub"
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.05 }}
-            transition={{ duration: 0.5 }}
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{ duration: 0.3 }}
             className="relative z-10 flex flex-col items-center text-center px-4 max-w-md pointer-events-auto"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md text-cine-soft text-xs font-mono font-semibold uppercase tracking-wider mb-3 shadow-lg">
-              <span className="w-2 h-2 rounded-full bg-cine-soft animate-pulse" />
-              <span>125 000 Particules • WebGL2</span>
-            </div>
-
-            <p className="text-xs text-white/50 font-mono tracking-widest uppercase mb-4">
-              Effleurez l'orbe pour troubler la matière
+            <p className="px-3.5 py-1.5 rounded-lg bg-[#0c0b12]/80 border border-white/[0.08] backdrop-blur-md text-xs text-white/80 mb-5">
+              Déplacez le curseur sur l'orbe, puis lancez le tirage
             </p>
 
-            <motion.button
+            <button
+              type="button"
               onClick={triggerOracle}
               disabled={spinning}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.96 }}
-              className="group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-cine-violet via-indigo-600 to-emerald-500 text-white font-display font-bold text-base shadow-[0_12px_36px_rgba(124,92,255,0.4)] transition-all duration-300 hover:shadow-[0_16px_45px_rgba(16,185,129,0.5)] cursor-pointer disabled:opacity-50"
+              className="btn-primary !px-7 !py-3.5 text-sm sm:text-base cursor-pointer disabled:opacity-50"
             >
               <Icon
                 name="aperture"
-                className={`w-5 h-5 transition-transform duration-700 ${spinning ? "animate-spin text-amber-300" : "group-hover:rotate-90"}`}
+                className={`w-4 h-4 ${spinning ? "animate-spin" : ""}`}
                 weight="bold"
               />
-              <span>{spinning ? "L'Oracle scrute l'univers..." : "Invoquer le film de ce soir"}</span>
-            </motion.button>
+              <span>{spinning ? "Sélection en cours..." : "Trouver mon film de ce soir"}</span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
