@@ -28,24 +28,6 @@ const CATEGORIES = [
   { label: "Western", movie: 37 },
 ];
 
-function GenreTagRow({ items, onSelect, activeLabel }) {
-  return (
-    <div className="px-4 sm:px-6 md:px-10 flex flex-wrap gap-2 py-1.5">
-      {items.map((cat) => (
-        <button
-          key={cat.label}
-          type="button"
-          onClick={() => onSelect(cat.label)}
-          aria-pressed={activeLabel === cat.label}
-          className="btn-chip"
-        >
-          {cat.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 const SORTS = [
   { value: "popularity", label: "Popularité" },
   { value: "rating", label: "Mieux notés" },
@@ -54,7 +36,7 @@ const SORTS = [
 ];
 
 const MIN_RATINGS = [
-  { value: "", label: "Toutes les notes" },
+  { value: "", label: "Toutes notes" },
   { value: "6", label: "6+" },
   { value: "7", label: "7+" },
   { value: "8", label: "8+" },
@@ -64,7 +46,7 @@ const MIN_RATINGS = [
 const DURATIONS = [
   { value: "", label: "Toutes durées" },
   { value: "90", label: "< 1h30" },
-  { value: "105", label: "< 1h45 (soir de semaine)" },
+  { value: "105", label: "< 1h45" },
   { value: "120", label: "< 2h" },
 ];
 
@@ -201,21 +183,16 @@ export default function Discover() {
         </motion.div>
       </motion.div>
 
-      {/* Rangée de genres */}
-      <div className="mb-6">
-        <GenreTagRow items={CATEGORIES} onSelect={jumpTo} activeLabel={activeCategory} />
-      </div>
-
-      {/* Barre rapide Mes plateformes (Top 10 FR en 1 tap) */}
-      <div className="px-4 sm:px-6 md:px-10 mb-5">
-        <div className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-1.5 no-scrollbar" role="group" aria-label="Filtrer par plateforme">
+      {/* Barre compacte : Plateformes (1 tap) + Filtres unifiés */}
+      <div className="px-4 sm:px-6 md:px-10 mb-8 pb-6 border-b border-white/[0.08] space-y-3">
+        <div className="flex items-center gap-1.5 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar" role="group" aria-label="Filtrer par plateforme">
           <button
             type="button"
             onClick={() => setProvider("")}
             aria-pressed={!provider}
-            className="btn-chip shrink-0 snap-start min-h-[38px]"
+            className="btn-chip shrink-0 snap-start !px-3 !py-1.5 !text-xs"
           >
-            Toutes plateformes
+            Toutes
           </button>
           {QUICK_PROVIDERS.map((p) => (
             <button
@@ -223,65 +200,75 @@ export default function Discover() {
               type="button"
               onClick={() => setProvider(String(provider) === String(p.id) ? "" : String(p.id))}
               aria-pressed={String(provider) === String(p.id)}
-              className="btn-chip shrink-0 snap-start min-h-[38px]"
+              className="btn-chip shrink-0 snap-start !px-3 !py-1.5 !text-xs"
             >
               {p.name}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Barre de filtres interactive (SegmentedControl + Selects) */}
-      <div className="px-4 sm:px-6 md:px-10 flex flex-wrap items-center justify-between gap-4 mb-12 pb-8 border-b border-white/[0.08]">
-        <div className="flex flex-wrap items-center gap-3">
-          <SegmentedControl
-            options={SORTS}
-            value={sort}
-            onChange={setSort}
-            size="sm"
-            layoutId="discover-sort-pill"
-          />
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              options={SORTS}
+              value={sort}
+              onChange={setSort}
+              size="sm"
+              layoutId="discover-sort-pill"
+            />
 
-          <FilterSelect icon="star" label="Note minimale" value={minRating} onChange={(e) => setMinRating(e.target.value)} options={MIN_RATINGS} />
-          <FilterSelect icon="clock" label="Durée" value={maxRuntime} onChange={(e) => setMaxRuntime(e.target.value)} options={DURATIONS} />
-          <FilterSelect
-            icon="calendar"
-            label="Année"
-            value={year}
-            onChange={(e) => setYear(e.target.value)}
-            options={[{ value: "", label: "Toutes les années" }, ...YEARS.map((y) => ({ value: y, label: y }))]}
-          />
-
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("cv:open-providers"))}
-            className="btn-ghost !px-3.5 !py-2 text-xs flex items-center gap-2"
-          >
-            <Icon name="tv" className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Mes abonnements</span>
-          </button>
-        </div>
-
-        <AnimatePresence>
-          {isFiltered && (
-            <motion.button
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -8 }}
-              transition={SPRING}
-              onClick={() => {
-                setSort("popularity");
-                setMinRating("");
-                setYear("");
-                setProvider("");
-                setMaxRuntime("");
+            <FilterSelect
+              icon="film"
+              label="Genre"
+              value={activeCategory || ""}
+              onChange={(e) => {
+                if (e.target.value) jumpTo(e.target.value);
+                else setActiveCategory(null);
               }}
-              className="btn-chip !text-xs !py-1.5 text-white/60 hover:text-white"
+              options={[{ value: "", label: "Tous les genres" }, ...CATEGORIES.map((c) => ({ value: c.label, label: c.label }))]}
+            />
+            <FilterSelect icon="star" label="Note minimale" value={minRating} onChange={(e) => setMinRating(e.target.value)} options={MIN_RATINGS} />
+            <FilterSelect icon="clock" label="Durée" value={maxRuntime} onChange={(e) => setMaxRuntime(e.target.value)} options={DURATIONS} />
+            <FilterSelect
+              icon="calendar"
+              label="Année"
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+              options={[{ value: "", label: "Année" }, ...YEARS.map((y) => ({ value: y, label: y }))]}
+            />
+
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("cv:open-providers"))}
+              className="btn-ghost !px-3 !py-1.5 text-xs flex items-center gap-1.5"
             >
-              <Icon name="x" className="w-3.5 h-3.5" /> Réinitialiser les filtres
-            </motion.button>
-          )}
-        </AnimatePresence>
+              <Icon name="tv" className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Abonnements</span>
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {isFiltered && (
+              <motion.button
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={SPRING}
+                onClick={() => {
+                  setSort("popularity");
+                  setMinRating("");
+                  setYear("");
+                  setProvider("");
+                  setMaxRuntime("");
+                  setActiveCategory(null);
+                }}
+                className="btn-chip !text-xs !py-1.5 text-white/60 hover:text-white"
+              >
+                <Icon name="x" className="w-3.5 h-3.5" /> Réinitialiser
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
       {rows.slice(0, visibleCount).map((row, index) => (
