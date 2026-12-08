@@ -37,6 +37,7 @@ const Guides = lazy(() => import("./pages/Guides"));
 const QuickPreview = lazy(() => import("./components/QuickPreview"));
 const TestPortant = lazy(() => import("./pages/TestPortant"));
 const Labo = lazy(() => import("./pages/Labo"));
+const TouchLab = lazy(() => import("./pages/TouchLab"));
 
 function Page({ children }) {
   return (
@@ -86,6 +87,7 @@ function App() {
               <Route path="/contact" element={page(<Contact />)} />
               {import.meta.env.DEV && <Route path="/test-portant" element={page(<TestPortant />)} />}
               {import.meta.env.DEV && <Route path="/labo" element={page(<Labo />)} />}
+              {import.meta.env.DEV && <Route path="/labo-tactile" element={page(<TouchLab />)} />}
               <Route path="*" element={page(<NotFound />)} />
             </Routes>
           </main>

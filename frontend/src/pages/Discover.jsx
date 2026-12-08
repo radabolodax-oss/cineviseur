@@ -7,6 +7,7 @@ import SegmentedControl from "../components/SegmentedControl";
 import PrimeBanner from "../components/PrimeBanner";
 import SponsorSlot from "../components/SponsorSlot";
 import { SPRING, riseItem, stagger } from "../lib/motionTokens";
+import { POPULAR_PROVIDERS } from "../lib/providers";
 import useSeo from "../hooks/useSeo";
 
 const CATEGORIES = [
@@ -60,6 +61,15 @@ const MIN_RATINGS = [
   { value: "9", label: "9+" },
 ];
 
+const DURATIONS = [
+  { value: "", label: "Toutes durées" },
+  { value: "90", label: "< 1h30" },
+  { value: "105", label: "< 1h45 (soir de semaine)" },
+  { value: "120", label: "< 2h" },
+];
+
+const QUICK_PROVIDERS = POPULAR_PROVIDERS.slice(0, 10);
+
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 45 }, (_, i) => CURRENT_YEAR + 1 - i);
 
@@ -96,9 +106,11 @@ export default function Discover() {
   const [sort, setSort] = useState("popularity");
   const [minRating, setMinRating] = useState("");
   const [year, setYear] = useState("");
+  const [provider, setProvider] = useState("");
+  const [maxRuntime, setMaxRuntime] = useState("");
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
   const [activeCategory, setActiveCategory] = useState(null);
-  const isFiltered = Boolean(sort !== "popularity" || minRating || year);
+  const isFiltered = Boolean(sort !== "popularity" || minRating || year || provider || maxRuntime);
   const sentinelRef = useRef(null);
 
   const rows = useMemo(() => {
@@ -129,7 +141,7 @@ export default function Discover() {
 
   useEffect(() => {
     setVisibleCount(INITIAL_COUNT);
-  }, [sort, minRating, year]);
+  }, [sort, minRating, year, provider, maxRuntime]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -194,7 +206,32 @@ export default function Discover() {
         <GenreTagRow items={CATEGORIES} onSelect={jumpTo} activeLabel={activeCategory} />
       </div>
 
-      {/* Barre de filtres interactive (Originkit SegmentedControl + Selects) */}
+      {/* Barre rapide Mes plateformes (Top 10 FR en 1 tap) */}
+      <div className="px-4 sm:px-6 md:px-10 mb-5">
+        <div className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-1.5 no-scrollbar" role="group" aria-label="Filtrer par plateforme">
+          <button
+            type="button"
+            onClick={() => setProvider("")}
+            aria-pressed={!provider}
+            className="btn-chip shrink-0 snap-start min-h-[38px]"
+          >
+            Toutes plateformes
+          </button>
+          {QUICK_PROVIDERS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setProvider(String(provider) === String(p.id) ? "" : String(p.id))}
+              aria-pressed={String(provider) === String(p.id)}
+              className="btn-chip shrink-0 snap-start min-h-[38px]"
+            >
+              {p.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Barre de filtres interactive (SegmentedControl + Selects) */}
       <div className="px-4 sm:px-6 md:px-10 flex flex-wrap items-center justify-between gap-4 mb-12 pb-8 border-b border-white/[0.08]">
         <div className="flex flex-wrap items-center gap-3">
           <SegmentedControl
@@ -206,6 +243,7 @@ export default function Discover() {
           />
 
           <FilterSelect icon="star" label="Note minimale" value={minRating} onChange={(e) => setMinRating(e.target.value)} options={MIN_RATINGS} />
+          <FilterSelect icon="clock" label="Durée" value={maxRuntime} onChange={(e) => setMaxRuntime(e.target.value)} options={DURATIONS} />
           <FilterSelect
             icon="calendar"
             label="Année"
@@ -217,10 +255,10 @@ export default function Discover() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("cv:open-providers"))}
-            className="btn-ghost !px-3.5 !py-2 text-xs flex items-center gap-2 !bg-white/[0.04] hover:!bg-white/[0.1] border border-white/10 rounded-full text-white/80"
+            className="btn-ghost !px-3.5 !py-2 text-xs flex items-center gap-2"
           >
-            <Icon name="tv" className="w-3.5 h-3.5 text-cine-soft" />
-            <span>Mes plateformes</span>
+            <Icon name="tv" className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Mes abonnements</span>
           </button>
         </div>
 
@@ -235,6 +273,8 @@ export default function Discover() {
                 setSort("popularity");
                 setMinRating("");
                 setYear("");
+                setProvider("");
+                setMaxRuntime("");
               }}
               className="btn-chip !text-xs !py-1.5 text-white/60 hover:text-white"
             >
@@ -254,7 +294,9 @@ export default function Discover() {
             sort={sort}
             minRating={minRating}
             year={year}
-            listKind={row.listKind}
+            provider={provider}
+            maxRuntime={maxRuntime}
+            listKind={provider || maxRuntime ? undefined : row.listKind}
           />
           {index === 1 && (
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 my-8">

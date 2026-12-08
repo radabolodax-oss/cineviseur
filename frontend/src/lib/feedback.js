@@ -41,65 +41,92 @@ export function unlockAudio() {
   }
 }
 
-function noiseBurst(duration, gainValue, filterFreq) {
+function velvetAir(duration, peakGain, cutoff = 520) {
   const ac = audio();
-  const buffer = ac.createBuffer(1, ac.sampleRate * duration, ac.sampleRate);
+  const len = Math.max(1, Math.floor(ac.sampleRate * duration));
+  const buffer = ac.createBuffer(1, len, ac.sampleRate);
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  // Enveloppe en cloche douce (zéro attaque sèche ni grésillement)
+  for (let i = 0; i < len; i++) {
+    const t = i / len;
+    const env = Math.sin(Math.PI * t);
+    data[i] = (Math.random() * 2 - 1) * env * env;
+  }
   const src = ac.createBufferSource();
   src.buffer = buffer;
   const filter = ac.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = filterFreq;
+  filter.type = "lowpass";
+  filter.frequency.value = cutoff;
+  filter.Q.value = 0.7;
   const gain = ac.createGain();
-  gain.gain.value = gainValue;
+  gain.gain.value = peakGain;
   src.connect(filter).connect(gain).connect(ac.destination);
   src.start();
 }
 
-function tone(freq, duration, gainValue, type = "sine") {
+function smoothTone(startFreq, endFreq, duration, peakGain, type = "sine", attack = 0.01) {
   const ac = audio();
+  const now = ac.currentTime;
   const osc = ac.createOscillator();
+  const filter = ac.createBiquadFilter();
   const gain = ac.createGain();
+
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, ac.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(freq * 0.5, ac.currentTime + duration);
-  gain.gain.setValueAtTime(gainValue, ac.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
-  osc.connect(gain).connect(ac.destination);
-  osc.start();
-  osc.stop(ac.currentTime + duration);
+  osc.frequency.setValueAtTime(startFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+
+  filter.type = "lowpass";
+  filter.frequency.value = 1400;
+  filter.Q.value = 0.6;
+
+  const atk = Math.min(attack, duration * 0.35);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(peakGain, now + atk);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(filter).connect(gain).connect(ac.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.01);
 }
 
+// Gamme pentatonique douce et feutrée pour le défilement des affiches
+const VELVET_NOTES = [293.66, 329.63, 369.99, 440.0, 493.88, 554.37, 587.33];
+
 const SOUNDS = {
-  tick: () => noiseBurst(0.03, 0.25, 3200), // cliquet de bobine
-  stamp: () => {
-    tone(140, 0.18, 0.5, "triangle"); // coup sourd du tampon
-    noiseBurst(0.08, 0.3, 900);
+  tick: () => smoothTone(480, 290, 0.045, 0.035, "sine", 0.006),
+  pop: () => smoothTone(340, 520, 0.065, 0.032, "sine", 0.008),
+  bell: () => {
+    smoothTone(523.25, 523.25, 0.28, 0.045, "sine", 0.012);
+    smoothTone(783.99, 783.99, 0.22, 0.025, "sine", 0.016);
   },
-  whoosh: () => noiseBurst(0.25, 0.12, 600),
-  projector: () => noiseBurst(0.12, 0.15, 2200),
-  // Sons tactiles du portant 3D (cintre métallique sur barre chromée + léger frottement)
+  sparkle: () => {
+    smoothTone(440, 659.25, 0.16, 0.032, "sine", 0.015);
+    velvetAir(0.18, 0.018, 900);
+  },
+  stamp: () => {
+    smoothTone(150, 72, 0.18, 0.18, "triangle", 0.008);
+    velvetAir(0.09, 0.05, 520);
+  },
+  whoosh: () => velvetAir(0.24, 0.045, 480),
+  projector: () => velvetAir(0.14, 0.035, 700),
+  // Glissement soyeux sur l'armoire à films (note feutrée + souffle doux)
   hanger: (index = 0) => {
-    const pitch = 2150 + ((index % 7) - 3) * 85;
-    tone(pitch, 0.032, 0.045, "triangle");
-    tone(pitch * 1.48, 0.022, 0.022, "sine");
-    noiseBurst(0.024, 0.055, 1600);
+    const note = VELVET_NOTES[Math.abs(index) % VELVET_NOTES.length];
+    smoothTone(note, note * 0.96, 0.085, 0.028, "sine", 0.01);
+    velvetAir(0.055, 0.014, 520);
   },
   hangerPull: () => {
-    tone(1680, 0.045, 0.06, "triangle");
-    tone(420, 0.14, 0.08, "sine");
-    noiseBurst(0.16, 0.09, 750);
+    smoothTone(330, 494, 0.13, 0.042, "sine", 0.014);
+    velvetAir(0.16, 0.028, 620);
   },
   hangerReturn: () => {
-    tone(1280, 0.04, 0.05, "triangle");
-    noiseBurst(0.09, 0.065, 1100);
+    smoothTone(440, 294, 0.11, 0.034, "sine", 0.012);
+    velvetAir(0.1, 0.02, 480);
   },
-  // Clap de cinéma sec (bois + léger impact grave d'onde)
+  // Clap de cinéma adouci (bois chaud, moins sec)
   clap: () => {
-    noiseBurst(0.038, 0.55, 2400);
-    noiseBurst(0.065, 0.35, 950);
-    tone(115, 0.24, 0.32, "sine");
+    velvetAir(0.045, 0.18, 1200);
+    smoothTone(130, 68, 0.2, 0.14, "sine", 0.006);
   },
 };
 

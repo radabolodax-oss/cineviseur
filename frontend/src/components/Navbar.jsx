@@ -124,12 +124,12 @@ function MobileTabBar() {
   const tabs = [
     { to: "/", label: "Accueil", icon: "home", end: true },
     { to: "/discover", label: "Découvrir", icon: "compass" },
-    { to: "/search", label: "Recherche", icon: "search" },
+    { to: "/ce-soir", label: "Ce soir ?", icon: "aperture" },
     { to: "/watchlist", label: "Ma liste", icon: "list" },
     { to: "/cinemas", label: "Cinémas", icon: "pin" },
   ];
   return (
-    <nav aria-label="Navigation principale" className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/[0.06] bg-[#0c0b12]/92 backdrop-blur-2xl pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(0,0,0,0.6)]">
+    <nav aria-label="Navigation principale" className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/[0.08] bg-[#0c0b12]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom,0px)]">
       <div className="grid grid-cols-5">
         {tabs.map((t) => (
           <NavLink
@@ -138,7 +138,7 @@ function MobileTabBar() {
             to={t.to}
             end={t.end}
             className={({ isActive }) =>
-              `relative flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition-colors ${
+              `relative flex flex-col items-center justify-center gap-1 min-h-[52px] py-2 text-[11px] font-medium transition-colors ${
                 isActive ? "text-white" : "text-white/50"
               }`
             }
@@ -185,7 +185,7 @@ export default function Navbar() {
         Aller au contenu
       </a>
       <header
-        className={`sticky top-0 z-40 transition-[background-color,border-color] duration-300 ${
+        className={`sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)] transition-[background-color,border-color] duration-300 ${
           transparent
             ? "bg-transparent border-b border-transparent"
             : "bg-[#0c0b12]/90 backdrop-blur-xl border-b border-white/[0.08]"
@@ -224,6 +224,15 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("cv:open-command-menu"))}
+              aria-label="Rechercher"
+              title="Rechercher"
+              className="btn-icon sm:hidden"
+            >
+              <Icon name="search" className="w-4 h-4" />
+            </button>
             <a
               href={AFFILIATE.kofiUrl}
               target="_blank"

@@ -35,8 +35,8 @@ export default function Footer() {
             <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-white/55">
               Films, séries, notes et coups de cœur. CineViseur garde la mémoire de vos écrans.
             </p>
-            <p className="mt-2 text-xs text-white/40 leading-relaxed max-w-[34ch]">
-              Service 100% gratuit et indépendant, financé par une publicité discrète pour couvrir le futur hébergement.
+            <p className="mt-2 text-xs text-white/45 leading-relaxed max-w-[34ch]">
+              0 compte obligatoire · 0 cookie-wall · 0 abonnement Pro. Vos listes restent privées dans votre navigateur.
             </p>
             <Link
               to="/contact"
@@ -73,10 +73,10 @@ export default function Footer() {
                 href={AFFILIATE.kofiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${LINK} flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-medium`}
+                className={`${LINK} inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-medium`}
               >
-                <span>☕ Offrir un café</span>
-                <span className="text-[10px] text-amber-400/80">↗</span>
+                <Icon name="heart" className="w-3.5 h-3.5" />
+                <span>Soutenir sur Ko-fi</span>
               </a>
             </li>
           </Column>

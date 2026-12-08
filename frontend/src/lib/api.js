@@ -166,12 +166,14 @@ export const api = {
   genres: (mediaType, lang = "fr") =>
     request(`/api/tmdb/genres?media_type=${mediaType}&lang=${lang}`),
 
-  discover: (mediaType, lang = "fr", { genre, sort, minRating, year, page } = {}) => {
+  discover: (mediaType, lang = "fr", { genre, sort, minRating, year, provider, maxRuntime, page } = {}) => {
     const params = new URLSearchParams({ media_type: mediaType, lang });
     if (genre) params.set("genre", genre);
     if (sort) params.set("sort", sort);
     if (minRating) params.set("min_rating", minRating);
     if (year) params.set("year", year);
+    if (provider) params.set("provider", provider);
+    if (maxRuntime) params.set("max_runtime", maxRuntime);
     if (page) params.set("page", page);
     return request(`/api/tmdb/discover?${params.toString()}`);
   },

@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import CinemaFinder from "../components/CinemaFinder";
+import CinemaSessionTracker from "../components/CinemaSessionTracker";
 import CinemaGiftsCard from "../components/CinemaGiftsCard";
 import { riseItem, stagger } from "../lib/motionTokens";
 import useSeo from "../hooks/useSeo";
@@ -18,6 +19,7 @@ export default function Cinemas() {
         </motion.p>
       </motion.div>
       <CinemaFinder />
+      <CinemaSessionTracker />
       <CinemaGiftsCard />
     </div>
   );

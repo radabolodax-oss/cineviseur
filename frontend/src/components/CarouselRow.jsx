@@ -30,6 +30,8 @@ export default function CarouselRow({
   sort,
   minRating,
   year,
+  provider,
+  maxRuntime,
   listKind,
   staticItems,
   pending = false,
@@ -52,8 +54,8 @@ export default function CarouselRow({
     (pageNum) =>
       listKind
         ? api.list(listKind, "fr", pageNum)
-        : api.discover(mediaType, "fr", { genre, sort, minRating, year, page: pageNum }),
-    [listKind, mediaType, genre, sort, minRating, year]
+        : api.discover(mediaType, "fr", { genre, sort, minRating, year, provider, maxRuntime, page: pageNum }),
+    [listKind, mediaType, genre, sort, minRating, year, provider, maxRuntime]
   );
 
   useEffect(() => {

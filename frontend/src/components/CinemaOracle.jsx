@@ -766,7 +766,7 @@ export default function CinemaOracle({ onSpin, spinning, winner, onReset, onAddW
       onPointerLeave={handlePointerLeave}
       onTouchMove={handleTouchMove}
       onTouchEnd={handlePointerLeave}
-      className="relative w-full min-h-[440px] sm:min-h-[500px] flex flex-col items-center justify-center overflow-hidden select-none py-6"
+      className="relative w-full min-h-[400px] sm:min-h-[480px] flex flex-col items-center justify-center overflow-hidden select-none touch-pan-y py-6"
     >
       {/* Canevas WebGL2 fluide d'arrière-plan */}
       <canvas
@@ -845,7 +845,7 @@ export default function CinemaOracle({ onSpin, spinning, winner, onReset, onAddW
             className="relative z-10 flex flex-col items-center text-center px-4 max-w-md pointer-events-auto"
           >
             <p className="px-3.5 py-1.5 rounded-lg bg-[#0c0b12]/80 border border-white/[0.08] backdrop-blur-md text-xs text-white/80 mb-5">
-              Déplacez le curseur sur l'orbe, puis lancez le tirage
+              Effleurez l'orbe puis lancez le tirage
             </p>
 
             <button

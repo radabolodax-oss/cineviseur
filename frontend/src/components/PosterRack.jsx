@@ -162,7 +162,7 @@ export default function PosterRack({
     moved: false,
     lastTouchEndAt: 0,
   });
-  const scrollRef = useRef({ current: 0, target: 0, max: 0, lastLoadCount: -1 });
+  const scrollRef = useRef({ current: 0, target: 0, max: 0, lastLoadCount: -1, lastPageY: -1, manualLock: false });
   const physRef = useRef([]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -276,8 +276,37 @@ export default function PosterRack({
       const scr = scrollRef.current;
       const isModalOpen = activeRef.current !== null;
 
+      // Défilement cinématique lié au scroll vertical de la page :
+      // plus on descend, plus l'armoire fait défiler et présente les films face caméra.
+      const pageY = window.scrollY;
+      const pageScrolled = scr.lastPageY >= 0 && Math.abs(pageY - scr.lastPageY) > 1;
+      if (pageScrolled) {
+        scr.manualLock = false;
+      }
+      scr.lastPageY = pageY;
+
+      let scrollShowcaseFocus = -1;
+      let scrollInCenter = false;
+      if (!ptr.active && !touchRef.current.active && !isModalOpen && !reducedMotion) {
+        const rect = elStage.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        if (rect.bottom > 0 && rect.top < vh) {
+          const progress = clamp((vh - rect.top) / (vh + rect.height), 0, 1);
+          scrollInCenter = progress > 0.18 && progress < 0.82;
+          if (!scr.manualLock && scr.max > 0) {
+            // Fait coulisser l'armoire proportionnellement au scroll vertical
+            const travel = Math.min(scr.max, Math.max(stageW * 0.85, scr.max * 0.65));
+            scr.target = progress * travel;
+          }
+          // Onde de présentation : l'affiche devant le regard s'ouvre face caméra au passage du scroll
+          const spotlightX = stageW * (0.24 + progress * 0.52);
+          scrollShowcaseFocus = clamp((spotlightX + scr.current - padLeft) / slotBase, 0, count - 1);
+        }
+      }
+
       // Auto-défilement fluide aux bords UNIQUEMENT à la souris (jamais en tactile où le doigt pilote le rail 1:1)
       if (ptr.active && !ptr.isTouch && !isModalOpen && !reducedMotion) {
+        scr.manualLock = true;
         if (ptr.normX > 0.78) {
           const edgeStrength = (ptr.normX - 0.78) / 0.22; // 0 -> 1
           scr.target += edgeStrength * edgeStrength * 640 * dt;
@@ -287,22 +316,25 @@ export default function PosterRack({
         }
       }
 
-      // Calcul de l'indice continu pointé sur le rail infini
+      // Calcul de l'indice continu pointé sur le rail infini (pointeur manuel prioritaire, sinon onde de scroll)
       let rawFocus = -1;
       if (ptr.active && !isModalOpen) {
         const worldX = ptr.relX + scr.current;
         rawFocus = clamp((worldX - padLeft) / slotBase, 0, count - 1);
+      } else if (scrollShowcaseFocus >= 0) {
+        rawFocus = scrollShowcaseFocus;
       }
 
       if (rawFocus >= 0) {
         if (ptr.focusSmooth < 0) ptr.focusSmooth = rawFocus;
-        else ptr.focusSmooth += (rawFocus - ptr.focusSmooth) * Math.min(1, dt * 16);
+        else ptr.focusSmooth += (rawFocus - ptr.focusSmooth) * Math.min(1, dt * (ptr.active ? 16 : 9));
 
         const nearest = clamp(Math.round(ptr.focusSmooth), 0, count - 1);
         if (nearest !== ptr.lastIdx) {
           ptr.lastIdx = nearest;
           setFocusedBadge(nearest);
-          if (now - ptr.lastSoundAt > 48) {
+          const minGap = ptr.active ? 68 : 120;
+          if ((ptr.active || (pageScrolled && scrollInCenter)) && now - ptr.lastSoundAt > minGap) {
             ptr.lastSoundAt = now;
             play("hanger", nearest);
           }
@@ -482,6 +514,7 @@ export default function PosterRack({
 
     // Suit le doigt 1:1 et ouvre l'affiche qui passe au centre du portant
     const nextScroll = clamp(touch.startScroll - dx * 1.15, 0, scrollRef.current.max);
+    scrollRef.current.manualLock = true;
     scrollRef.current.target = nextScroll;
     pointerRef.current.active = true;
     pointerRef.current.isTouch = true;
@@ -519,6 +552,7 @@ export default function PosterRack({
     if (itemsRef.current.length === 0) return;
     unlockAudio();
     const step = BASE_SLOT_W * 6;
+    scrollRef.current.manualLock = true;
     scrollRef.current.target = clamp(scrollRef.current.target + dir * step, 0, scrollRef.current.max + step);
     play("hanger", dir > 0 ? 5 : 2);
     if (dir > 0 && loadMoreRef.current.hasMore && loadMoreRef.current.fn) {
@@ -533,6 +567,7 @@ export default function PosterRack({
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      scrollRef.current.manualLock = true;
       scrollRef.current.target = clamp(scrollRef.current.target + delta * 1.4, 0, scrollRef.current.max);
     }
   }
@@ -840,6 +875,32 @@ export default function PosterRack({
                         ★ {rating}
                       </span>
                     )}
+
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleWatchlist(item);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          toggleWatchlist(item);
+                        }
+                      }}
+                      aria-label={savedIds.has(Number(item.id)) ? "Retirer de ma liste" : "Ajouter à ma liste"}
+                      title={savedIds.has(Number(item.id)) ? "Dans ma liste" : "Ajouter à ma liste"}
+                      className={`absolute bottom-2 right-2 z-10 w-7 h-7 rounded-lg flex items-center justify-center border backdrop-blur-md transition-colors ${
+                        savedIds.has(Number(item.id))
+                          ? "bg-emerald-400 text-[#08120e] border-emerald-300"
+                          : "bg-black/70 text-white/85 border-white/20 hover:bg-emerald-400 hover:text-[#08120e] hover:border-emerald-300"
+                      }`}
+                    >
+                      <Icon name={savedIds.has(Number(item.id)) ? "check" : "plus"} className="w-3.5 h-3.5" weight="bold" />
+                    </span>
 
                     <div className="absolute inset-x-0 bottom-0 p-2.5 text-left">
                       <p className="font-display text-xs font-semibold text-white line-clamp-2 leading-tight drop-shadow">

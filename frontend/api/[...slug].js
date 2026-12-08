@@ -16,6 +16,28 @@ function cleanContactLimits() {
   }
 }
 
+// Limite de débit par IP pour les routes publiques TMDB et cinémas (fenêtre d'une minute)
+const READ_LIMITS = (globalThis.__CV_READ_LIMITS = globalThis.__CV_READ_LIMITS || new Map());
+const READ_WINDOW_MS = 60 * 1000;
+
+function isReadRateLimited(rawIp, bucket, max) {
+  const now = Date.now();
+  if (READ_LIMITS.size > 10000) {
+    for (const [key, item] of READ_LIMITS.entries()) {
+      if (now > item.resetAt) READ_LIMITS.delete(key);
+    }
+  }
+  const ipHash = crypto.createHash("sha256").update(rawIp + "cv-rate-salt").digest("hex").slice(0, 16);
+  const key = `${bucket}:${ipHash}`;
+  const item = READ_LIMITS.get(key);
+  if (!item || now > item.resetAt) {
+    READ_LIMITS.set(key, { count: 1, resetAt: now + READ_WINDOW_MS });
+    return false;
+  }
+  item.count++;
+  return item.count > max;
+}
+
 // Codes de salons Duo : 6 caractères alphanumériques non ambigus (évite I, 1, O, 0)
 const DUO_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -295,6 +317,16 @@ export default async function handler(req, res) {
       });
     }
 
+    // --- Limite de débit pour les routes TMDB et cinémas ---
+    if (path.startsWith("/api/tmdb/") || path === "/api/cinemas/nearby") {
+      const rawIp = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "127.0.0.1").split(",")[0].trim();
+      const isCinema = path.startsWith("/api/cinemas/");
+      if (isReadRateLimited(rawIp, isCinema ? "cinemas" : "tmdb", isCinema ? 20 : 120)) {
+        res.setHeader("Retry-After", "60");
+        return res.status(429).json({ detail: "Trop de requêtes. Veuillez réessayer dans une minute." });
+      }
+    }
+
     // --- Routes TMDB ---
     if (path === "/api/tmdb/trending") {
       const lang = q.get("lang") || "fr";
@@ -334,6 +366,10 @@ export default async function handler(req, res) {
         params.with_watch_providers = provider;
         params.watch_region = "FR";
         params.with_watch_monetization_types = "flatrate";
+      }
+      const maxRuntime = Number(q.get("max_runtime"));
+      if (mediaType === "movie" && Number.isFinite(maxRuntime) && maxRuntime > 0) {
+        params["with_runtime.lte"] = Math.min(300, Math.round(maxRuntime));
       }
       const result = await tmdbGet(`/discover/${mediaType}`, params);
 

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { api } from "../lib/api";
 import { play } from "../lib/feedback";
 import Icon from "./Icon";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { SPRING } from "../lib/motionTokens";
 
 export default function TvEpisodeTracker({ tvId, seasons = [], totalEpisodes = 0 }) {

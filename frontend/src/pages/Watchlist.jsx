@@ -299,6 +299,41 @@ export default function Watchlist() {
         </motion.div>
       </motion.div>
 
+      {/* Collage 5 affiches (style Letterboxd) + accès direct au bilan partageable */}
+      {loaded && list.length > 0 && (
+        <div className="mb-8 p-5 sm:p-6 rounded-2xl surface flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-center gap-5 min-w-0">
+            <div className="flex items-center -space-x-4 shrink-0" aria-hidden="true">
+              {list
+                .filter((it) => it.poster_path)
+                .slice(0, 5)
+                .map((it, idx) => (
+                  <img
+                    key={it.id}
+                    src={tmdbImage(it.poster_path, "thumb")}
+                    alt=""
+                    className="w-12 sm:w-14 aspect-[2/3] rounded-lg object-cover border-2 border-[#14131a] shadow-md"
+                    style={{ zIndex: 5 - idx }}
+                  />
+                ))}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-emerald-400 mb-1">Carnet local · 0 compte requis</p>
+              <p className="font-display font-semibold text-lg text-white">
+                {list.length} titre{list.length > 1 ? "s" : ""} enregistrés
+              </p>
+              <p className="text-xs text-white/55 font-mono tabular-nums mt-0.5">
+                {toWatch.length} à voir · {seriesList.length} séries · {watched.length} vus
+              </p>
+            </div>
+          </div>
+          <Link to="/recap" className="btn-ghost shrink-0 !text-xs">
+            <Icon name="share" className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Partager mon bilan ciné</span>
+          </Link>
+        </div>
+      )}
+
       {/* Portant 3D de la collection personnelle */}
       {loaded && list.filter((it) => it.poster_path).length > 0 && (
         <div className="mb-10">

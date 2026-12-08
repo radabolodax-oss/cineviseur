@@ -47,6 +47,7 @@ export default function Roulette() {
   const [mode, setMode] = useState("oracle"); // "oracle", "reel", "duo"
   const [genre, setGenre] = useState(null);
   const [provider, setProvider] = useState(null);
+  const [maxRuntime, setMaxRuntime] = useState("");
   const [kind, setKind] = useState("movie");
   const [pool, setPool] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -101,6 +102,7 @@ export default function Roulette() {
       sort: "popularity",
       minRating: 6.5,
       provider: provider || undefined,
+      maxRuntime: kind === "movie" && maxRuntime ? maxRuntime : undefined,
     };
 
     Promise.all([1, 2, 3].map((page) => api.discover(kind, "fr", { ...query, page })))
@@ -111,7 +113,7 @@ export default function Roulette() {
       })
       .catch(() => setPool([]))
       .finally(() => setLoading(false));
-  }, [genre, kind, provider]);
+  }, [genre, kind, provider, maxRuntime]);
 
   const strip = useMemo(() => Array.from({ length: LOOPS }, () => pool).flat(), [pool]);
 
@@ -409,12 +411,17 @@ export default function Roulette() {
             </div>
 
             {/* Fournisseurs Streaming (JustWatch / TMDB) */}
-            <div className="flex justify-center items-center gap-2 overflow-x-auto pb-2 mb-4 no-scrollbar">
+            <div className="flex justify-start sm:justify-center items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-2 mb-3 no-scrollbar">
               {PROVIDERS.map((p) => (
                 <button
                   key={p.label}
+                  type="button"
                   onClick={() => setProvider(p.id)}
-                  className={`chip shrink-0 !text-xs !py-1 !px-3 ${provider === p.id ? "!bg-cine-violet !text-white !ring-cine-violet" : "!bg-white/[0.03] !text-white/60 hover:!text-white"}`}
+                  className={`chip shrink-0 snap-start min-h-[40px] !px-3.5 !py-2 text-xs sm:text-sm transition-colors ${
+                    provider === p.id
+                      ? "!bg-emerald-500/15 !text-emerald-300 !border-emerald-400/40"
+                      : "!bg-white/[0.04] !text-white/70 hover:!text-white"
+                  }`}
                 >
                   {p.label}
                 </button>
@@ -422,17 +429,46 @@ export default function Roulette() {
             </div>
 
             {/* Genres */}
-            <div className="flex justify-center items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+            <div className="flex justify-start sm:justify-center items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-2 no-scrollbar">
               {GENRES.map((g) => (
                 <button
                   key={g.label}
+                  type="button"
                   onClick={() => setGenre(g.id)}
-                  className={`chip shrink-0 !text-xs !py-1 !px-3 ${genre === g.id ? "!bg-white !text-cine-ink !ring-white" : "!bg-white/[0.03] !text-white/60 hover:!text-white"}`}
+                  className={`chip shrink-0 snap-start min-h-[40px] !px-3.5 !py-2 text-xs sm:text-sm transition-colors ${
+                    genre === g.id
+                      ? "!bg-white !text-cine-ink !border-white"
+                      : "!bg-white/[0.04] !text-white/70 hover:!text-white"
+                  }`}
                 >
                   {g.label}
                 </button>
               ))}
             </div>
+
+            {/* Durée (soir de semaine) */}
+            {kind === "movie" && (
+              <div className="flex justify-center items-center gap-2 mt-2 pb-1">
+                {[
+                  { value: "", label: "Toutes durées" },
+                  { value: "105", label: "< 1h45" },
+                  { value: "120", label: "< 2h" },
+                ].map((d) => (
+                  <button
+                    key={d.label}
+                    type="button"
+                    onClick={() => setMaxRuntime(d.value)}
+                    className={`chip min-h-[36px] !px-3 !py-1.5 text-xs transition-colors ${
+                      maxRuntime === d.value
+                        ? "!bg-emerald-500/15 !text-emerald-300 !border-emerald-400/40"
+                        : "!bg-white/[0.03] !text-white/60 hover:!text-white"
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {mode === "oracle" ? (

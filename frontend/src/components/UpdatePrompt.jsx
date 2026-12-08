@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { AnimatePresence, motion } from "motion/react";
 import { SPRING } from "../lib/motionTokens";

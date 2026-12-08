@@ -38,7 +38,7 @@ function Hero({ featured }) {
   const rating = current?.vote_average ? current.vote_average.toFixed(1) : null;
 
   return (
-    <section className="relative -mt-16 min-h-[78dvh] md:min-h-[84dvh] flex items-end overflow-hidden bg-[#0c0b12]">
+    <section className="relative -mt-16 min-h-[78svh] md:min-h-[84svh] flex items-end overflow-hidden bg-[#0c0b12]">
       {/* Affiche de fond cinématique feutrée */}
       <div className="absolute inset-0" aria-hidden="true">
         <AnimatePresence initial={false}>
@@ -190,7 +190,7 @@ function FeatureShowcase() {
             Votre salon de cinéma personnalisé
           </h2>
           <p className="text-white/65 text-sm sm:text-base max-w-2xl mt-2 leading-relaxed">
-            Vos listes, vos séances en salle et vos soirées film restent privées dans votre navigateur.
+            0 compte obligatoire, 0 cookie-wall payant, 0 abonnement Pro : vos listes, vos cinémas favoris et vos soirées film restent privés dans votre navigateur.
           </p>
         </div>
 

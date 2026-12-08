@@ -10,7 +10,6 @@ export default function SpotlightCard({
   children,
   className = "",
   spotlightColor = "rgba(124, 102, 220, 0.08)",
-  borderColor = "rgba(255, 255, 255, 0.12)",
   as = "div",
   ...rest
 }) {

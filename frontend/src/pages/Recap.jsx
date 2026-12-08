@@ -59,20 +59,20 @@ async function shareImage(stats, yearValue) {
   canvas.width = 1080;
   canvas.height = 1920;
   const c = canvas.getContext("2d");
-  const g = c.createRadialGradient(800, -100, 100, 540, 600, 1600);
-  g.addColorStop(0, "#3b2a8a");
-  g.addColorStop(0.5, "#0a0e27");
-  g.addColorStop(1, "#06070f");
+  const g = c.createLinearGradient(0, 0, 0, 1920);
+  g.addColorStop(0, "#14131a");
+  g.addColorStop(0.55, "#0c0b12");
+  g.addColorStop(1, "#08070c");
   c.fillStyle = g;
   c.fillRect(0, 0, 1080, 1920);
-  c.fillStyle = "#ab98f2";
-  c.font = "600 44px 'Clash Display', sans-serif";
-  c.fillText(`MON ANNÉE CINÉ ${yearValue}`, 90, 220);
-  c.fillStyle = "#f4f4f6";
-  c.font = "600 300px 'Clash Display', sans-serif";
-  c.fillText(String(stats.count), 80, 560);
-  c.font = "500 56px 'Outfit Variable', sans-serif";
-  c.fillText("titres vus", 96, 650);
+  c.fillStyle = "#10b981";
+  c.font = "600 40px 'Clash Display', sans-serif";
+  c.fillText(`MON BILAN CINÉ ${yearValue}`, 90, 210);
+  c.fillStyle = "#f5f4ef";
+  c.font = "600 280px 'Clash Display', sans-serif";
+  c.fillText(String(stats.count), 80, 540);
+  c.font = "500 52px 'Outfit Variable', sans-serif";
+  c.fillText("titres vus", 96, 625);
   const lines = [
     [`${stats.hours} h`, "de films"],
     [stats.topGenre?.[0] || "-", "genre favori"],

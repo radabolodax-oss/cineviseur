@@ -4,7 +4,7 @@ import AdSlot from "../components/AdSlot";
 import { ADSENSE, SITE } from "../lib/site";
 import useSeo from "../hooks/useSeo";
 
-export const GUIDES = [
+const GUIDES = [
   {
     slug: "quel-film-regarder-ce-soir",
     category: "Choix du soir",
@@ -12,39 +12,39 @@ export const GUIDES = [
     date: "2026-12-07",
     title: "Quel film regarder ce soir : méthode simple pour choisir en 2 minutes",
     description:
-      "Marre de scroller 40 minutes sur Netflix ou Prime Video ? Voici une méthode concrète en trois étapes pour choisir le bon film selon votre humeur et vos plateformes.",
+      "Marre de scroller 40 minutes sur Netflix ou Prime Video ? Voici une méthode en 3 étapes pour trouver un film qui colle à votre soirée.",
     cta: { to: "/ce-soir", label: "Lancer la roulette du soir" },
     sections: [
       {
         heading: "Pourquoi on passe plus de temps à chercher qu'à regarder",
         paragraphs: [
-          "Face à plusieurs milliers de titres répartis sur Netflix, Prime Video, Disney+, Canal+ et Max, le cerveau subit le paradoxe du choix : plus il y a d'options, plus la peur de rater un meilleur film paralyse la décision.",
-          "La solution n'est pas de parcourir encore plus de listes, mais de réduire l'entonnoir à trois critères simples avant même d'allumer la télévision : la durée disponible, l'énergie du moment et les plateformes réellement incluses dans vos abonnements.",
+          "On connaît tous la scène. Il est 21h15, le repas est prêt, et on fait défiler Netflix, Prime Video et Disney+ pendant 40 minutes sans rien lancer.",
+          "Plus le catalogue est grand, moins on arrive à trancher. Au lieu de parcourir 200 jaquettes au hasard, posez 3 limites nettes avant d'allumer la télé : la durée max (ex. 1h45), votre niveau de fatigue et vos vrais abonnements.",
         ],
       },
       {
         heading: "La règle des 3 filtres rapides",
         paragraphs: [
-          "Commencez par fixer votre niveau d'attention. Après une longue journée, une comédie rythmée ou un thriller efficace de moins de 1 h 50 fonctionne mieux qu'un drame contemplatif de 2 h 45.",
-          "Filtrez ensuite par note moyenne (7/10 et plus) et par plateforme disponible. Sur CineViseur, la page Découvrir et l'outil Ce soir appliquent ces filtres en un clic pour ne conserver que les films que vous n'avez pas encore vus.",
+          "Un mardi soir après le boulot ? Oubliez le drame de 2h50. Visez un thriller tendu ou une comédie de 95 à 110 minutes.",
+          "Côté qualité, un filtre à 7/10 élimine d'office les remplissages de catalogue. Sur CineViseur, les pages Découvrir et Ce soir croisent note, genre et plateforme (Netflix, Canal+, Prime Video, Max, Disney+) tout en masquant les films que vous avez déjà vus.",
         ],
       },
       {
-        heading: "Garder une file d'attente prête à l'avance",
+        heading: "Préparer sa liste avant d'avoir faim",
         paragraphs: [
-          "Le meilleur moment pour choisir un film n'est jamais à 21 h 15 quand tout le monde a faim. Dès qu'un ami vous recommande un titre ou qu'une bande-annonce vous intrigue, ajoutez-le dans votre liste locale.",
-          "Le soir venu, vous n'aurez plus qu'à piocher dans 5 à 10 titres déjà validés par vos soins.",
+          "Ne choisissez jamais à chaud à 21h. Dès qu'un proche cite un bon titre ou qu'une bande-annonce vous accroche, notez-le tout de suite dans Ma liste.",
+          "Le soir venu, il ne reste plus qu'à piocher dans 5 à 10 titres déjà validés. Résultat : le film démarre en 2 minutes.",
         ],
       },
     ],
     faq: [
       {
         q: "Comment trouver un film disponible uniquement sur mes plateformes ?",
-        a: "Sur CineViseur, ouvrez « Mes plateformes » dans Découvrir ou filtrez directement par Netflix, Prime Video, Disney+, Canal+ ou Max dans la page Ce soir.",
+        a: "Ouvrez Mes plateformes dans Découvrir ou choisissez Netflix, Prime Video, Disney+, Canal+ ou Max directement sur la page Ce soir.",
       },
       {
         q: "Faut-il créer un compte pour garder sa liste de films à voir ?",
-        a: "Non. CineViseur enregistre votre watchlist, vos notes et vos séries directement dans le stockage local de votre navigateur, sans inscription ni revente de données.",
+        a: "Non. Tout reste dans votre navigateur, sans inscription ni compte à gérer.",
       },
     ],
   },
@@ -55,39 +55,39 @@ export const GUIDES = [
     date: "2026-12-07",
     title: "IMAX, Dolby Cinema, 4DX ou ICE : quel format choisir au cinéma ?",
     description:
-      "Guide clair des salles premium en France (Pathé, UGC, CGR, MK2) : différences d'image, de son et de confort pour savoir quand le supplément vaut vraiment le coup.",
+      "Pathé, UGC, CGR, MK2 : les vraies différences d'image, de son et de prix entre IMAX, Dolby Cinema, 4DX et ICE avant de payer un supplément.",
     cta: { to: "/cinemas", label: "Voir les cinémas près de chez moi" },
     sections: [
       {
-        heading: "IMAX : l'écran géant et le ratio d'image étendu",
+        heading: "IMAX : l'écran géant et le cadre agrandi",
         paragraphs: [
-          "L'IMAX mise avant tout sur la taille monumentale de l'écran et une géométrie de salle conçue pour remplir tout votre champ de vision. Pour les films tournés avec des caméras certifiées IMAX, jusqu'à 26 % d'image supplémentaire est visible en haut et en bas.",
-          "C'est le format idéal pour les grands spectacles de science-fiction, les blockbusters tournés en pellicule large format et les scènes d'action panoramiques.",
+          "L'IMAX joue la carte de la démesure. L'écran monte du sol au plafond et les rangées sont plus proches pour remplir tout le champ de vision.",
+          "Sur les films tournés en caméras certifiées IMAX (comme Dune ou Oppenheimer), vous gagnez jusqu'à 26 % d'image en plus en haut et en bas. Pour un blockbuster de science-fiction, le supplément de 5 à 7 € se voit vraiment.",
         ],
       },
       {
-        heading: "Dolby Cinema : le meilleur contraste et le son Dolby Atmos",
+        heading: "Dolby Cinema : les meilleurs noirs et le son Atmos",
         paragraphs: [
-          "Le Dolby Cinema combine une double projection laser Dolby Vision (des noirs profonds et une luminosité supérieure) avec un système audio Dolby Atmos où chaque son est positionné en trois dimensions dans la salle.",
-          "Si vous privilégiez la fidélité des couleurs, les scènes sombres lisibles et des fauteuils inclinables très confortables, le Dolby Cinema reste la référence cinéphile.",
+          "Si vous voulez la plus belle image, c'est ici. Le double projecteur laser Dolby Vision donne des noirs profonds et des hautes lumières précises, sans voile gris dans les scènes de nuit.",
+          "Ajoutez le son Dolby Atmos à 360 degrés et des fauteuils inclinables larges : pour un film sombre, un thriller ou un grand drame, le Dolby Cinema bat l'IMAX.",
         ],
       },
       {
-        heading: "4DX et ICE : sensations physiques ou immersion latérale",
+        heading: "4DX et ICE : à réserver aux bons films",
         paragraphs: [
-          "La 4DX ajoute des sièges dynamiques synchronisés avec l'action, du vent, de la fumée et parfois de légers effets d'eau. C'est ludique sur un film d'action ou d'animation, mais fatigant sur un drame dialogué.",
-          "Les salles ICE (chez CGR) ajoutent des panneaux LED latéraux qui prolongent les teintes de l'image dans votre vision périphérique, pour une immersion plus douce que la 4DX.",
+          "La 4DX secoue les sièges, souffle du vent et projette parfois de la brume. C'est fun sur un film d'action ou d'animation de 1h40, mais vite pénible sur un film bavard de 2h30.",
+          "Les salles ICE (chez CGR) ajoutent des panneaux lumineux sur les murs latéraux qui prolongent les couleurs de l'écran. C'est plus discret que la 4DX, mais le gain reste surtout esthétique.",
         ],
       },
     ],
     faq: [
       {
         q: "Quelle est la meilleure salle entre IMAX et Dolby Cinema ?",
-        a: "Choisissez IMAX pour les films tournés au format IMAX avec un ratio étendu, et Dolby Cinema pour la meilleure qualité de noirs, le HDR Dolby Vision et le son Dolby Atmos.",
+        a: "Prenez IMAX si le film a été tourné au format IMAX pour profiter du cadre élargi. Sinon, prenez Dolby Cinema pour le contraste, les couleurs et le confort.",
       },
       {
         q: "Comment repérer les salles IMAX ou Dolby autour de moi ?",
-        a: "La page Cinémas de CineViseur liste les salles dans un rayon de 20 km avec leurs équipements et un lien direct vers l'itinéraire et la programmation.",
+        a: "La page Cinémas liste les salles dans un rayon de 20 km avec leurs formats et un accès direct aux séances.",
       },
     ],
   },
@@ -98,28 +98,28 @@ export const GUIDES = [
     date: "2026-12-07",
     title: "Comment choisir un film en couple ou entre amis sans débattre",
     description:
-      "Fini les négociations interminables sur le canapé : utilisez le principe du vote à l'aveugle (mode Soirée Duo) pour trouver un film qui plaît aux deux en quelques swipes.",
+      "Arrêtez les débats de 40 minutes sur le canapé : votez chacun sur votre téléphone avec le mode Soirée Duo et gardez le premier film qui matche.",
     cta: { to: "/swipe?duo=1", label: "Lancer une Soirée Duo" },
     sections: [
       {
-        heading: "Pourquoi les propositions à voix haute échouent souvent",
+        heading: "Pourquoi proposer des films à voix haute bloque vite",
         paragraphs: [
-          "Quand une personne propose un film et que l'autre répond « bof, pas ce soir », la conversation tourne vite à la liste de refus. Au bout de dix titres rejetés, plus personne n'a envie de proposer quoi que ce soit.",
-          "Le vote simultané et indépendant supprime cette friction : chacun indique en silence les films qui le tentent vraiment, et seul le premier film validé par les deux apparaît.",
+          "Vous lancez une idée. On vous répond « pas ce soir ». Vous en tentez cinq autres, même résultat.",
+          "Au bout de 10 refus, plus personne n'a envie de chercher. Le vote séparé casse ce blocage : chacun dit oui ou non en silence, et seul le premier film aimé par les deux s'affiche.",
         ],
       },
       {
-        heading: "Comment fonctionne le mode Soirée Duo de CineViseur",
+        heading: "Comment marche la Soirée Duo sur CineViseur",
         paragraphs: [
-          "Créez un salon en un clic depuis la page Soirée Duo ou partagez simplement le lien de votre liste à votre partenaire. Chaque personne swipe sur son propre téléphone parmi une sélection filtrée par genre ou plateforme.",
-          "Dès que vous aimez le même film, un écran de match s'affiche avec le résumé, la note et les plateformes de streaming disponibles pour lancer la séance immédiatement.",
+          "Ouvrez Soirée Duo, choisissez un genre ou une plateforme, puis envoyez le lien à votre partenaire. Chacun swipe sur son propre téléphone pendant 2 minutes.",
+          "Dès qu'un même film obtient deux oui, le match tombe avec sa note et l'endroit où le lancer.",
         ],
       },
     ],
     faq: [
       {
-        q: "Faut-il installer une application sur les deux téléphones pour la Soirée Duo ?",
-        a: "Non, un simple lien partagé dans le navigateur suffit pour rejoindre le même salon ou comparer vos deux listes.",
+        q: "Faut-il installer une app sur les deux téléphones ?",
+        a: "Non. Le lien s'ouvre directement dans Safari ou Chrome, sans compte ni téléchargement.",
       },
     ],
   },
@@ -130,28 +130,28 @@ export const GUIDES = [
     date: "2026-12-07",
     title: "Organiser sa watchlist films et séries (et importer Letterboxd ou IMDb)",
     description:
-      "Comment tenir un journal de séances clair, suivre ses épisodes de séries sans oublier où l'on s'est arrêté et rapatrier son historique CSV en quelques secondes.",
+      "Tenez un vrai journal de séances, suivez vos épisodes de séries sans vous perdre et importez votre historique CSV Letterboxd ou IMDb en 10 secondes.",
     cta: { to: "/watchlist", label: "Ouvrir ma liste" },
     sections: [
       {
-        heading: "Séparer la file d'attente, les séries en cours et le journal",
+        heading: "Trois listes distinctes valent mieux qu'un gros tas",
         paragraphs: [
-          "Une liste unique où se mélangent films à voir, séries en cours et films déjà vus devient vite illisible. Diviser votre bibliothèque en trois vues — File d'attente, Séries (Up Next) et Vus & Journal — permet d'agir vite selon votre besoin.",
-          "Sur CineViseur, chaque film marqué comme vu alimente votre journal chronologique et génère un billet de cinéma rétro téléchargeable avec la date et votre note.",
+          "Mélanger films à voir, séries en cours et films déjà vus rend toute liste inutilisable passé 30 titres.",
+          "Dans Ma liste, tout est séparé en 3 onglets : File d'attente pour les prochains soirs, Séries (Up Next) pour savoir quel épisode lancer, et Vus & Journal pour vos souvenirs. Chaque film vu génère aussi son billet rétro avec date et note.",
         ],
       },
       {
         heading: "Importer des années d'historique depuis Letterboxd ou IMDb",
         paragraphs: [
-          "Si vous avez déjà noté des centaines de films ailleurs, vous n'avez pas à tout ressaisir. Exportez votre fichier CSV depuis les paramètres de Letterboxd ou IMDb, puis déposez-le dans la fenêtre d'import de Ma liste.",
-          "L'import associe automatiquement chaque titre à sa fiche complète, ses affiches et son statut, tout en gardant vos données strictement sur votre appareil.",
+          "Vous avez déjà 300 films notés ailleurs ? Ne repartez pas de zéro.",
+          "Exportez votre fichier CSV depuis Letterboxd ou IMDb, puis glissez-le dans Importer CSV sur Ma liste. L'import tourne en local dans votre navigateur : vos fichiers ne partent sur aucun serveur.",
         ],
       },
     ],
     faq: [
       {
         q: "Mes données importées sont-elles envoyées sur un serveur ?",
-        a: "Non. Le fichier CSV est lu localement dans votre navigateur et enregistré dans votre stockage local CineViseur.",
+        a: "Non. Le CSV est lu localement dans votre navigateur et sauvé sur votre appareil.",
       },
     ],
   },

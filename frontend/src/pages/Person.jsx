@@ -15,44 +15,6 @@ function year(c) {
   return (c.release_date || c.first_air_date || "").slice(0, 4);
 }
 
-/** Filmographie en bobine : une piste horizontale chronologique, bordée de perforations. */
-function Reel({ credits, index }) {
-  let lastYear = null;
-  return (
-    <div className="relative">
-      <div className="reel-perforations" aria-hidden="true" />
-      <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-6 px-4 sm:px-6 md:px-10 py-10 [scrollbar-width:thin]">
-        {credits.map((c, i) => {
-          const y = year(c);
-          const showYear = y && y !== lastYear;
-          lastYear = y;
-          const seen = index.get(libraryKey(c.media_type, c.id))?.status === "watched";
-          return (
-            <motion.div
-              key={`${c.media_type}-${c.id}`}
-              className="relative w-32 sm:w-36 shrink-0 snap-start"
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: (i % 6) * 0.04, ease: EASE_OUT }}
-            >
-              <p className={`mb-2 h-5 font-mono text-xs tabular-nums ${showYear ? "text-cine-soft" : "text-transparent"}`}>{y || "----"}</p>
-              <div className={seen ? "rounded-xl ring-2 ring-cine-soft ring-offset-2 ring-offset-cine-ink" : "opacity-80 hover:opacity-100 transition-opacity"}>
-                <MediaCard item={c} mediaType={c.media_type} />
-              </div>
-              {seen && (
-                <span className="absolute right-2 top-9 z-[3] rounded-md bg-cine-violet px-2 py-0.5 text-[10px] font-bold text-white">VU</span>
-              )}
-              {c.character && <p className="mt-1 text-[11px] text-white/55 line-clamp-1">{c.character}</p>}
-            </motion.div>
-          );
-        })}
-      </div>
-      <div className="reel-perforations reel-perforations--bottom" aria-hidden="true" />
-    </div>
-  );
-}
-
 export default function Person() {
   const { id } = useParams();
   const { index } = useLibrary();

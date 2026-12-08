@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { tmdbImage } from "../lib/tmdb";
 import { play } from "../lib/feedback";
 import Icon from "./Icon";

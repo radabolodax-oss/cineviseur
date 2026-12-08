@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { api } from "../lib/api";
 import { tmdbImage, tmdbSrcSet } from "../lib/tmdb";
-import { useAuth } from "../context/AuthContext";
-import GlassCarousel from "../components/GlassCarousel";
 import Toast from "../components/Toast";
 import Icon from "../components/Icon";
 import SectionTitle from "../components/SectionTitle";
@@ -15,6 +13,7 @@ import { setLibraryStatus } from "../lib/library";
 import RatingDial from "../components/RatingDial";
 import CastCarousel from "../components/CastCarousel";
 import CinemaFinder from "../components/CinemaFinder";
+import CinemaSessionTracker from "../components/CinemaSessionTracker";
 import CollectorTicketModal from "../components/CollectorTicketModal";
 import TvEpisodeTracker from "../components/TvEpisodeTracker";
 import SponsorSlot from "../components/SponsorSlot";
@@ -86,15 +85,30 @@ function isInTheaters(item) {
   });
 }
 
-function findTrailer(videos) {
-  const results = (videos?.results || []).filter((v) => /^[\w-]{6,20}$/.test(v.key || ""));
-  return (
-    results.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
-    results.find((v) => v.site === "YouTube")
+function findTrailers(videos) {
+  const results = (videos?.results || []).filter(
+    (v) => v.site === "YouTube" && /^[\w-]{6,20}$/.test(v.key || "")
   );
+  const score = (v) => (v.type === "Trailer" ? 2 : 1);
+  const sorted = [...results].sort((a, b) => score(b) - score(a));
+  const vf = sorted.find((v) => v.iso_639_1 === "fr" || /\bvf\b|français/i.test(v.name || ""));
+  const vostfr = sorted.find(
+    (v) => v.key !== vf?.key && (v.iso_639_1 === "en" || /\bvo(st|stfr)?\b/i.test(v.name || ""))
+  );
+  const fallback = vf || vostfr || sorted[0] || null;
+  return { primary: fallback, vf: vf || null, vostfr: vostfr || null };
 }
 
-function TrailerModal({ videoKey, onClose }) {
+function TrailerModal({ trailers, onClose }) {
+  const defaultLang = trailers?.vf ? "vf" : trailers?.vostfr ? "vostfr" : "default";
+  const [lang, setLang] = useState(defaultLang);
+  const current =
+    lang === "vf" && trailers?.vf
+      ? trailers.vf
+      : lang === "vostfr" && trailers?.vostfr
+      ? trailers.vostfr
+      : trailers?.primary;
+
   useEffect(() => {
     function onKey(e) {
       if (e.key === "Escape") onClose();
@@ -103,9 +117,11 @@ function TrailerModal({ videoKey, onClose }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  if (!current) return null;
+
   return (
     <motion.div
-      className="fixed inset-0 z-50 bg-cine-ink/90 backdrop-blur-md flex items-center justify-center px-4"
+      className="fixed inset-0 z-50 bg-cine-ink/92 backdrop-blur-md flex flex-col items-center justify-center px-4 gap-4"
       onClick={onClose}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -114,17 +130,47 @@ function TrailerModal({ videoKey, onClose }) {
       aria-modal="true"
       aria-label="Bande-annonce"
     >
+      {(trailers?.vf || trailers?.vostfr) && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/[0.06] border border-white/[0.1]"
+        >
+          {trailers.vf && (
+            <button
+              type="button"
+              onClick={() => setLang("vf")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                lang === "vf" ? "bg-emerald-400 text-[#08120e]" : "text-white/70 hover:text-white"
+              }`}
+            >
+              VF
+            </button>
+          )}
+          {trailers.vostfr && (
+            <button
+              type="button"
+              onClick={() => setLang("vostfr")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                lang === "vostfr" ? "bg-emerald-400 text-[#08120e]" : "text-white/70 hover:text-white"
+              }`}
+            >
+              VO / VOSTFR
+            </button>
+          )}
+        </div>
+      )}
       <motion.div
         className="w-full max-w-5xl aspect-video"
         onClick={(e) => e.stopPropagation()}
-        initial={{ scale: 0.88, y: 30, opacity: 0 }}
+        initial={{ scale: 0.92, y: 20, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
-        exit={{ scale: 0.94, opacity: 0 }}
+        exit={{ scale: 0.95, opacity: 0 }}
         transition={SPRING}
       >
         <iframe
+          key={current.key}
           className="w-full h-full rounded-2xl ring-1 ring-white/10 shadow-2xl"
-          src={`https://www.youtube-nocookie.com/embed/${videoKey}?autoplay=1`}
+          src={`https://www.youtube-nocookie.com/embed/${current.key}?autoplay=1`}
           title="Bande-annonce"
           allow="autoplay; encrypted-media"
           allowFullScreen
@@ -210,8 +256,6 @@ function formatRuntime(item) {
 
 export default function MediaDetail() {
   const { mediaType, id } = useParams();
-  const { user } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const heroRef = useRef(null);
 
@@ -341,7 +385,13 @@ export default function MediaDetail() {
   );
 
   const cast = (item.credits?.cast || []).slice(0, 15);
-  const trailer = findTrailer(item.videos);
+  const trailers = findTrailers(item.videos);
+  const trailer = trailers.primary;
+  const bestStreamProvider =
+    providers?.flatrate?.find((p) => isSubscribed(p.provider_id)) ||
+    providers?.flatrate?.[0] ||
+    providers?.free?.[0] ||
+    null;
   const similar = (item.similar?.results || []).filter((s) => s.poster_path).slice(0, 12);
 
   async function handleStatus(nextStatus) {
@@ -478,9 +528,24 @@ export default function MediaDetail() {
           </motion.p>
 
           <motion.div variants={riseItem} className="flex flex-wrap items-center gap-3">
+            {bestStreamProvider && (
+              <a
+                href={getProviderDirectUrl(bestStreamProvider, title)}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="btn-primary"
+              >
+                <Icon name="play" weight="fill" className="w-4 h-4" />
+                <span>Regarder sur {bestStreamProvider.provider_name}</span>
+              </a>
+            )}
+
             {trailer && (
-              <motion.button onClick={() => setShowTrailer(true)} className="btn-light group">
-                <Icon name="play" weight="fill" className="w-4 h-4 transition-transform duration-300 group-hover:scale-125" /> Bande-annonce
+              <motion.button onClick={() => setShowTrailer(true)} className={bestStreamProvider ? "btn-ghost" : "btn-light"}>
+                <Icon name="play" weight="fill" className="w-4 h-4" />
+                <span>
+                  Bande-annonce{trailers.vf && trailers.vostfr ? " (VF / VOST)" : trailers.vf ? " (VF)" : trailers.vostfr ? " (VO)" : ""}
+                </span>
               </motion.button>
             )}
 
@@ -489,21 +554,16 @@ export default function MediaDetail() {
             {watchlistItem?.status === "watched" && (
               <motion.button
                 onClick={() => setShowTicket(true)}
-                className="btn-light !bg-amber-400/10 !border-amber-400/30 !text-amber-200 shadow-sm"
+                className="btn-ghost !border-amber-400/35 !text-amber-200"
               >
-                🎟️ Mon billet collector
+                <Icon name="ticket" className="w-4 h-4 text-amber-300" />
+                <span>Mon billet collector</span>
               </motion.button>
             )}
 
             {inTheaters && (
               <a href="#seances" className="btn-ghost">
-                <Icon name="pin" /> Trouver une séance
-              </a>
-            )}
-
-            {providers?.flatrate?.length > 0 && (
-              <a href="#plateformes" className="btn-ghost">
-                <Icon name="play" /> Sur {providers.flatrate[0].provider_name}
+                <Icon name="pin" className="w-4 h-4 text-emerald-400" /> Trouver une séance
               </a>
             )}
 
@@ -535,6 +595,7 @@ export default function MediaDetail() {
             </p>
           </Reveal>
           <CinemaFinder filmTitle={title} />
+          <CinemaSessionTracker defaultFilmTitle={title} defaultMediaId={item.id} defaultPosterPath={item.poster_path} />
         </section>
       )}
 
@@ -683,7 +744,7 @@ export default function MediaDetail() {
       )}
 
       <AnimatePresence>
-        {showTrailer && trailer && <TrailerModal videoKey={trailer.key} onClose={() => setShowTrailer(false)} />}
+        {showTrailer && trailer && <TrailerModal trailers={trailers} onClose={() => setShowTrailer(false)} />}
         {showTicket && (
           <CollectorTicketModal
             item={{

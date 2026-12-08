@@ -43,9 +43,12 @@ div[class*="netlify"] {
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
 }
 
-/* Direction artistique Cosy & Cocon : salle feutrée, velours nuit chaud et typographie apaisante. */
+/* Direction artistique salle obscure : surfaces neutres sombres, un accent émeraude. */
 body {
   margin: 0;
   background-color: #0c0b12;
@@ -53,6 +56,27 @@ body {
   color: #f5f4ef;
   font-family: "Outfit Variable", "Outfit", sans-serif;
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+button,
+a,
+[role="button"],
+.chip,
+.btn-chip {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Empêche iOS Safari de zoomer la page au focus des champs texte et sélecteurs sur écran tactile. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 h1, h2, h3, .font-display {

@@ -1,10 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { SITE } from "../lib/site";
 import { riseItem, stagger, SPRING } from "../lib/motionTokens";
 import useSeo from "../hooks/useSeo";
-import Icon from "../components/Icon";
 
 function generateMathChallenge() {
   const a = Math.floor(Math.random() * 8) + 2; // 2 to 9

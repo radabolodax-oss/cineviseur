@@ -58,7 +58,7 @@
       "destination": "/api/[...slug]"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|sitemap\\.xml$|robots\\.txt$|ads\\.txt$|sw\\.js$|workbox-|assets/|favicon|icon|apple-touch-icon|site\\.webmanifest|og-image).*)",
       "destination": "/index.html"
     }
   ]

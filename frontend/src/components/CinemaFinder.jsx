@@ -8,6 +8,25 @@ import { TextShimmer } from "./backgrounds";
 import { EASE_OUT, SPRING } from "../lib/motionTokens";
 
 const RADIUS_KM = 20;
+const FAV_CINEMAS_KEY = "cv_favorite_cinemas";
+
+function readFavoriteCinemas() {
+  try {
+    const raw = localStorage.getItem(FAV_CINEMAS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeFavoriteCinemas(ids) {
+  try {
+    localStorage.setItem(FAV_CINEMAS_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore
+  }
+}
 // Ordre d'affichage des filtres : les formats premium d'abord.
 const FORMAT_ORDER = ["Dolby Cinema", "IMAX", "4DX", "ScreenX", "Laser ULTRA", "ICE", "Dolby Atmos", "3D", "VO"];
 
@@ -87,6 +106,15 @@ export default function CinemaFinder({ filmTitle }) {
   const [error, setError] = useState("");
   const [format, setFormat] = useState(null);
   const [active, setActive] = useState(null);
+  const [favorites, setFavorites] = useState(readFavoriteCinemas);
+
+  function toggleFavorite(id) {
+    setFavorites((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev].slice(0, 5);
+      writeFavoriteCinemas(next);
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!origin) return;
@@ -169,7 +197,11 @@ export default function CinemaFinder({ filmTitle }) {
 
                 <ol className="flex flex-col gap-3">
                   <AnimatePresence initial={false}>
-                    {shown.map((cin, i) => (
+                    {[...shown]
+                      .sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)))
+                      .map((cin, i) => {
+                      const isFav = favorites.includes(cin.id);
+                      return (
                       <motion.li
                         key={cin.id}
                         layout
@@ -179,14 +211,39 @@ export default function CinemaFinder({ filmTitle }) {
                         transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.04, ease: EASE_OUT }}
                         onMouseEnter={() => setActive(cin.id)}
                         onMouseLeave={() => setActive(null)}
-                        className={`rounded-2xl p-5 transition-colors ${active === cin.id ? "bg-white/[0.10] shadow-lg" : "surface-quiet"}`}
+                        className={`rounded-2xl p-5 transition-colors ${
+                          isFav
+                            ? "surface border-emerald-400/35"
+                            : active === cin.id
+                            ? "bg-white/[0.10]"
+                            : "surface-quiet"
+                        }`}
                       >
                         <div className="flex items-start justify-between gap-4">
                           <div className="min-w-0">
-                            <p className="font-semibold text-base text-white">{cin.name}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="font-semibold text-base text-white">{cin.name}</p>
+                              {isFav && (
+                                <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                                  Favori
+                                </span>
+                              )}
+                            </div>
                             {cin.address && <p className="text-sm text-white/55 mt-0.5">{cin.address}</p>}
                           </div>
-                          <span className="shrink-0 font-mono text-sm tabular-nums text-cine-emerald font-semibold">{cin.distance_km} km</span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-mono text-sm tabular-nums text-emerald-400 font-semibold">{cin.distance_km} km</span>
+                            <button
+                              type="button"
+                              onClick={() => toggleFavorite(cin.id)}
+                              aria-pressed={isFav}
+                              aria-label={isFav ? "Retirer des cinémas favoris" : "Épingler ce cinéma en favori"}
+                              title={isFav ? "Retirer des favoris" : "Épingler en favori (sans compte)"}
+                              className={`btn-icon !w-8 !h-8 ${isFav ? "!text-amber-300 !border-amber-400/40 !bg-amber-400/10" : ""}`}
+                            >
+                              <Icon name="star" weight={isFav ? "fill" : "regular"} className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
 
                         {cin.formats.length > 0 && (
@@ -219,6 +276,26 @@ export default function CinemaFinder({ filmTitle }) {
                             <span>↗</span>
                           </a>
 
+                          <button
+                            type="button"
+                            onClick={() =>
+                              window.dispatchEvent(
+                                new CustomEvent("cv:start-session", {
+                                  detail: {
+                                    filmTitle: filmTitle || "",
+                                    cinemaName: cin.name,
+                                    lat: cin.lat,
+                                    lon: cin.lon,
+                                  },
+                                })
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/[0.1] text-white/85 hover:bg-white/[0.1] transition-colors font-medium"
+                          >
+                            <Icon name="film" className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>Suivre ma séance</span>
+                          </button>
+
                           <a
                             href={getAllocineUrl(cin, filmTitle)}
                             target="_blank"
@@ -240,7 +317,8 @@ export default function CinemaFinder({ filmTitle }) {
                           </a>
                         </div>
                       </motion.li>
-                    ))}
+                      );
+                    })}
                   </AnimatePresence>
                 </ol>
               </div>
