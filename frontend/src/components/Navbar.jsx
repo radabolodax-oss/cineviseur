@@ -237,11 +237,11 @@ export default function Navbar() {
               href={AFFILIATE.kofiUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-white/80 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] transition-colors"
-              title="Soutenir le créateur (projet indépendant et gratuit)"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors"
+              title="Offrir un café au créateur (projet indépendant et gratuit)"
             >
-              <Icon name="heart" className="w-3.5 h-3.5 text-white/60" />
-              <span className="hidden sm:inline">Soutenir</span>
+              <Icon name="coffee" className="w-3.5 h-3.5 text-amber-300" />
+              <span className="hidden sm:inline">Offrir un café</span>
             </a>
             <SoundToggle />
             <NotificationBell />

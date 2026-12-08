@@ -36,6 +36,7 @@ import {
   Sparkle,
   Heart,
   Trophy,
+  Coffee,
 } from "@phosphor-icons/react";
 
 // Une seule famille d'icônes (Phosphor) pour tout le site, graisse "regular" par défaut.
@@ -77,6 +78,7 @@ const ICONS = {
   mobile: DeviceMobile,
   heart: Heart,
   trophy: Trophy,
+  coffee: Coffee,
 };
 
 export default function Icon({ name, className = "w-4 h-4", weight = "regular" }) {

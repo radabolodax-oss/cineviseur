@@ -73,10 +73,10 @@ export default function Footer() {
                 href={AFFILIATE.kofiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${LINK} inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-medium`}
+                className={`${LINK} inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-medium`}
               >
-                <Icon name="heart" className="w-3.5 h-3.5" />
-                <span>Soutenir sur Ko-fi</span>
+                <Icon name="coffee" className="w-3.5 h-3.5" />
+                <span>Offrir un café</span>
               </a>
             </li>
           </Column>

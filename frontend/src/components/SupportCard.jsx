@@ -26,10 +26,10 @@ export default function SupportCard() {
             href={kofiUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-ghost !px-5 !py-2.5 text-sm"
+            className="btn-ghost !px-5 !py-2.5 text-sm !border-amber-500/35 !text-amber-200 hover:!bg-amber-500/15"
           >
-            <Icon name="heart" className="w-4 h-4 text-emerald-400" />
-            <span>Soutenir sur Ko-fi</span>
+            <Icon name="coffee" className="w-4 h-4 text-amber-300" />
+            <span>Offrir un café</span>
           </a>
         </div>
       </div>
