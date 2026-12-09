@@ -974,16 +974,16 @@ export default function PosterRack({
               </div>
 
               <div
-                className={`locker-sheet relative rounded-2xl border bg-gradient-to-br backdrop-blur-xl p-5 sm:p-6 text-left shadow-2xl ${theme.sheet}`}
-                style={{ animation: "sheetReveal 360ms cubic-bezier(0.22, 1, 0.36, 1) both" }}
+                className="locker-sheet relative rounded-2xl border border-white/15 bg-[#121118]/95 backdrop-blur-xl p-4 sm:p-5 text-left shadow-2xl"
+                style={{ animation: "sheetReveal 300ms cubic-bezier(0.22, 1, 0.36, 1) both" }}
               >
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
-                  <span className={`font-mono text-[10px] tracking-[0.22em] uppercase px-2 py-0.5 rounded border ${theme.badge}`}>
-                    FICHE CINEVISEUR · {sectionLabel}
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                  <span className="text-xs font-medium text-emerald-400">
+                    {sectionLabel}
                   </span>
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] text-white/60">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-white/55">
                     <span>
-                      {String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+                      {activeIndex + 1}/{items.length}
                     </span>
                     <button
                       type="button"
@@ -994,7 +994,7 @@ export default function PosterRack({
                         setActiveIndex(prevIdx);
                       }}
                       aria-label="Affiche précédente"
-                      className="ml-1 w-7 h-7 rounded-md border border-white/15 bg-black/30 hover:bg-white/15 flex items-center justify-center text-white"
+                      className="ml-1 w-7 h-7 rounded-lg border border-white/10 bg-white/[0.05] hover:bg-white/10 flex items-center justify-center text-white"
                     >
                       <Icon name="chevronLeft" className="w-3.5 h-3.5" />
                     </button>
@@ -1008,75 +1008,64 @@ export default function PosterRack({
                         if (nextIdx >= items.length - 4 && hasMore && onLoadMore) onLoadMore();
                       }}
                       aria-label="Affiche suivante"
-                      className="w-7 h-7 rounded-md border border-white/15 bg-black/30 hover:bg-white/15 flex items-center justify-center text-white"
+                      className="w-7 h-7 rounded-lg border border-white/10 bg-white/[0.05] hover:bg-white/10 flex items-center justify-center text-white"
                     >
                       <Icon name="chevronRight" className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        play("hangerReturn");
+                        setActiveIndex(null);
+                      }}
+                      aria-label="Fermer"
+                      className="w-7 h-7 rounded-lg border border-white/10 bg-white/[0.05] hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white"
+                    >
+                      <Icon name="x" className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-baseline gap-3">
-                  <span className="font-mono text-3xl sm:text-4xl font-bold text-white/90 leading-none">
-                    {String(activeIndex + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
-                    {mediaTitle(active)}
-                  </h3>
+                <h3 className="mt-3 font-display text-xl sm:text-2xl font-semibold text-white leading-tight">
+                  {mediaTitle(active)}
+                </h3>
+
+                <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/65 font-mono tabular-nums">
+                  <span>{activeKind === "tv" ? "Série" : "Film"}</span>
+                  {active.vote_average ? (
+                    <>
+                      <span className="text-white/25">·</span>
+                      <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
+                        <Icon name="star" weight="fill" className="w-3 h-3" />
+                        {active.vote_average.toFixed(1)}
+                      </span>
+                    </>
+                  ) : null}
+                  <span className="text-white/25">·</span>
+                  <span>{formatRelease(active)}</span>
                 </div>
 
-                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-xs border-y border-white/10 py-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-white/45">FORMAT</dt>
-                    <dd className="font-semibold text-white/90">{activeKind === "tv" ? "Série" : "Film"}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-white/45">NOTE TMDB</dt>
-                    <dd className="font-mono font-bold text-amber-300">
-                      {active.vote_average ? `★ ${active.vote_average.toFixed(1)} / 10` : "—"}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-white/45">SORTIE</dt>
-                    <dd className="font-medium text-white/85">{formatRelease(active)}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-white/45">POPULARITÉ</dt>
-                    <dd className="font-mono text-white/80">
-                      {active.popularity ? Math.round(active.popularity) : "—"}
-                    </dd>
-                  </div>
-                </dl>
-
                 {active.overview && (
-                  <p className="mt-3.5 text-xs sm:text-sm text-white/75 leading-relaxed line-clamp-3">
+                  <p className="mt-3 text-xs sm:text-sm text-white/75 leading-relaxed line-clamp-3">
                     {active.overview}
                   </p>
                 )}
 
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
                   <Link
                     to={`/title/${activeKind}/${active.id}`}
-                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${theme.btn}`}
+                    className="btn-primary !px-4 !py-2 !text-xs sm:!text-sm"
                   >
-                    <span>Voir la fiche complète</span>
-                    <Icon name="arrowRight" className="w-4 h-4" />
+                    <span>Voir la fiche</span>
+                    <Icon name="arrowRight" className="w-3.5 h-3.5" />
                   </Link>
                   <button
                     type="button"
                     onClick={() => toggleWatchlist(active)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 px-4 py-2 text-xs sm:text-sm font-medium text-white transition-colors"
+                    className="btn-ghost !px-4 !py-2 !text-xs sm:!text-sm"
                   >
-                    <span>{activeSaved ? "✓ Dans ma liste" : "+ Ma Watchlist"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      play("hangerReturn");
-                      setActiveIndex(null);
-                    }}
-                    className="ml-auto inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/60 hover:text-white transition-colors px-2 py-1"
-                  >
-                    ← Retour au portant
+                    <Icon name={activeSaved ? "check" : "plus"} className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>{activeSaved ? "Dans ma liste" : "Ma liste"}</span>
                   </button>
                 </div>
               </div>
