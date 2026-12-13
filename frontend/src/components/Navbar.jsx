@@ -148,7 +148,7 @@ function MobileTabBar() {
                 {isActive && (
                   <motion.span layoutId="tab-indicator" transition={SPRING} className="absolute top-0 h-0.5 w-8 rounded-full bg-emerald-400" />
                 )}
-                <motion.span animate={{ y: isActive ? -1 : 0 }} transition={SPRING}>
+                <motion.span animate={{ y: isActive ? -1 : 0, scale: isActive ? 1.08 : 1 }} transition={SPRING}>
                   <Icon name={t.icon} className={`w-5 h-5 ${isActive ? "text-emerald-400" : ""}`} weight={isActive ? "fill" : "regular"} />
                 </motion.span>
                 {t.label}

@@ -10,7 +10,7 @@ import useSeo from "../hooks/useSeo";
 import Icon from "../components/Icon";
 import SegmentedControl from "../components/SegmentedControl";
 import CinemaOracle from "../components/CinemaOracle";
-import { Magnetic } from "../components/motion";
+import { KineticTitle, Magnetic } from "../components/motion";
 import { EASE_OUT, SPRING } from "../lib/motionTokens";
 
 const GENRES = [
@@ -226,7 +226,7 @@ export default function Roulette() {
   return (
     <div className="pt-8 pb-20 overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 text-center">
-        <h1 className="page-title mb-3">Ce soir, on regarde quoi ?</h1>
+        <KineticTitle text="Ce soir, on regarde quoi ?" className="page-title mb-3" />
         <p className="text-white/60 max-w-lg mx-auto mb-6">
           La roulette choisit pour toi, ou compare ta liste avec celle d'un ami pour trouver le film parfait pour votre soirée.
         </p>

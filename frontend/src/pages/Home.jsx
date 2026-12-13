@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { getNowPlaying, getTrending, getStreamingReleases, tmdbImage, tmdbSrcSet } from "../lib/tmdb";
 import InstallButton from "../components/InstallButton";
 import CarouselRow from "../components/CarouselRow";
@@ -26,6 +26,12 @@ const ROTATE_MS = 8000;
 
 function Hero({ featured }) {
   const [index, setIndex] = useState(0);
+  const ref = useRef(null);
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
+  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-14%"]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   useEffect(() => {
     if (featured.length < 2) return;
@@ -38,9 +44,9 @@ function Hero({ featured }) {
   const rating = current?.vote_average ? current.vote_average.toFixed(1) : null;
 
   return (
-    <section className="relative -mt-16 min-h-[78svh] md:min-h-[84svh] flex items-end overflow-hidden bg-[#0c0b12]">
-      {/* Affiche de fond cinématique feutrée */}
-      <div className="absolute inset-0" aria-hidden="true">
+    <section ref={ref} className="relative -mt-16 min-h-[78svh] md:min-h-[84svh] flex items-end overflow-hidden bg-[#0c0b12]">
+      {/* Affiche de fond cinématique avec parallaxe */}
+      <motion.div className="absolute inset-0 will-change-transform" style={{ y: imageY }} aria-hidden="true">
         <AnimatePresence initial={false}>
           {current && (
             <motion.img
@@ -52,23 +58,27 @@ function Hero({ featured }) {
               alt=""
               fetchPriority={index === 0 ? "high" : "low"}
               className="absolute inset-0 w-full h-full object-cover"
-              initial={{ opacity: 0 }}
+              initial={{ opacity: 0, scale: 1.03 }}
               animate={{
                 opacity: 0.62,
-                transition: { duration: 0.9, ease: EASE_OUT },
+                scale: 1,
+                transition: { duration: 1.1, ease: EASE_OUT },
               }}
-              exit={{ opacity: 0, transition: { duration: 0.7, ease: EASE_OUT } }}
+              exit={{ opacity: 0, transition: { duration: 0.8, ease: EASE_OUT } }}
             />
           )}
         </AnimatePresence>
-      </div>
+      </motion.div>
 
       {/* Dégradés de lisibilité */}
       <div className="absolute inset-0 bg-gradient-to-t from-[#0c0b12] via-[#0c0b12]/60 to-transparent" aria-hidden="true" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0c0b12]/95 via-[#0c0b12]/50 to-transparent" aria-hidden="true" />
 
       {/* Contenu du Hero */}
-      <div className="relative w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 pb-16 md:pb-20 pt-28">
+      <motion.div
+        style={{ y: contentY, opacity: contentOpacity }}
+        className="relative w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 pb-16 md:pb-20 pt-28"
+      >
         <div className="max-w-3xl">
           <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-white/70 mb-4">
             <span className="inline-flex items-center gap-2 text-emerald-400 font-medium">
@@ -143,7 +153,7 @@ function Hero({ featured }) {
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

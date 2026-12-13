@@ -1,14 +1,19 @@
 import { memo } from "react";
 
 /**
- * CinemaAtmosphere — Fond neutre de salle obscure, sans blobs lumineux ni halos colorés.
+ * CinemaAtmosphere — Ambiance de salle obscure avec halos doux et vignettage velouté.
  */
 export const CinemaAtmosphere = memo(function CinemaAtmosphere() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none -z-10 select-none bg-[#0c0b12]"
-    />
+      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none bg-[#0c0b12]"
+    >
+      <div className="absolute -top-[20%] left-1/2 -translate-x-1/2 w-[1100px] h-[550px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(124,102,220,0.08)_0%,rgba(79,63,166,0.03)_50%,transparent_75%)] blur-[100px]" />
+      <div className="absolute top-[25%] -right-[10%] w-[700px] h-[700px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.035)_0%,transparent_65%)] blur-[120px]" />
+      <div className="absolute top-[45%] -left-[10%] w-[600px] h-[600px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.04)_0%,transparent_65%)] blur-[120px]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_60%,rgba(8,7,12,0.75)_100%)] pointer-events-none" />
+    </div>
   );
 });
 

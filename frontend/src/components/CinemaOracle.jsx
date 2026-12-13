@@ -774,15 +774,21 @@ export default function CinemaOracle({ onSpin, spinning, winner, onReset, onAddW
         className="absolute inset-0 w-full h-full pointer-events-none z-0"
       />
 
+      {/* Lueur cosmique et aura d'ambiance */}
+      <div
+        className="pointer-events-none absolute w-[480px] h-[480px] rounded-full bg-gradient-to-tr from-cine-violet/25 via-emerald-500/15 to-transparent blur-3xl opacity-60"
+        aria-hidden="true"
+      />
+
       {/* Révélation du film au centre quand il est trouvé */}
       <AnimatePresence mode="wait">
         {winner && !spinning ? (
           <motion.div
             key="winner-card"
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            initial={{ opacity: 0, scale: 0.85, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, scale: 0.92, y: 12 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-20 max-w-lg mx-auto px-4 w-full"
           >
             <div className="p-6 sm:p-8 rounded-2xl bg-[#111018]/95 border border-white/[0.1] backdrop-blur-xl text-center relative overflow-hidden">
@@ -848,19 +854,21 @@ export default function CinemaOracle({ onSpin, spinning, winner, onReset, onAddW
               Effleurez l'orbe puis lancez le tirage
             </p>
 
-            <button
+            <motion.button
               type="button"
               onClick={triggerOracle}
               disabled={spinning}
-              className="btn-primary !px-7 !py-3.5 text-sm sm:text-base cursor-pointer disabled:opacity-50"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              className="group btn-primary !px-7 !py-3.5 text-sm sm:text-base cursor-pointer disabled:opacity-50"
             >
               <Icon
                 name="aperture"
-                className={`w-4 h-4 ${spinning ? "animate-spin" : ""}`}
+                className={`w-4 h-4 transition-transform duration-500 ${spinning ? "animate-spin" : "group-hover:rotate-90"}`}
                 weight="bold"
               />
               <span>{spinning ? "Sélection en cours..." : "Trouver mon film de ce soir"}</span>
-            </button>
+            </motion.button>
           </motion.div>
         )}
       </AnimatePresence>
